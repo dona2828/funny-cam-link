@@ -146,12 +146,12 @@ async function openCamera(facingMode){
     });
   }
   phase=facingMode==="user"?"front-live":"back-live";
-  setVisible(captureButton,false);
+  setVisible(captureButton,true);
   captureButton.textContent=facingMode==="user"?"Сделать фото Front":"Сделать фото Back";
-  setVisible(startButton,true);
-  setVisible(nextCameraButton,true);
-  setVisible(uploadButton,true);
-  setVisible(resetButton,false);
+  setVisible(startButton,false);
+  setVisible(nextCameraButton,false);
+  setVisible(uploadButton,false);
+  setVisible(resetButton,true);
   setStatus(facingMode==="user"
     ?"Фронтальная камера включена. Проверь изображение и нажми «Сделать фото Front»."
     :"Задняя камера включена. Проверь изображение и нажми «Сделать фото Back».");
@@ -180,7 +180,7 @@ startButton.addEventListener("click",async()=>{
   }catch(error){
     stopCamera();
     setStatus(error.message||"Не удалось открыть фронтальную камеру.");
-    setVisible(startButton,false);
+    setVisible(startButton,true);
   }finally{
     startButton.disabled=false;
   }
@@ -197,8 +197,8 @@ captureButton.addEventListener("click",async()=>{
       frontPreview.src=frontUrl;
       frontPreview.style.display="block";
       phase="front-done";
-      setVisible(captureButton,true);
-      setVisible(nextCameraButton,false);
+      setVisible(captureButton,false);
+      setVisible(nextCameraButton,true);
       setStatus("Фото Front готово. Проверь его и нажми, чтобы открыть заднюю камеру.");
     }else if(phase==="back-live"){
       backBlob=blob;
@@ -207,8 +207,8 @@ captureButton.addEventListener("click",async()=>{
       backPreview.src=backUrl;
       backPreview.style.display="block";
       phase="back-done";
-      setVisible(captureButton,true);
-      setVisible(uploadButton,false);
+      setVisible(captureButton,false);
+      setVisible(uploadButton,true);
       setStatus("Фото Back готово. Проверь обе фотографии. Загрузка начнётся только после твоего подтверждения.");
     }
   }catch(error){
@@ -224,7 +224,7 @@ nextCameraButton.addEventListener("click",async()=>{
   }catch(error){
     stopCamera();
     setStatus(error.message||"Не удалось открыть заднюю камеру.");
-    setVisible(nextCameraButton,false);
+    setVisible(nextCameraButton,true);
   }finally{
     nextCameraButton.disabled=false;
   }
@@ -254,7 +254,7 @@ uploadButton.addEventListener("click",async()=>{
     const backResult=await client.storage.from(bucket).upload(backPath,backBlob,{contentType:"image/jpeg",cacheControl:"3600",upsert:false});
     if(backResult.error)throw backResult.error;
     setStatus("Обе фотографии сохранены в приватной галерее.");
-    setVisible(uploadButton,true);
+    setVisible(uploadButton,false);
     resetButton.textContent="Сделать новую пару фотографий";
   }catch(error){
     console.error(error);
@@ -272,11 +272,11 @@ resetButton.addEventListener("click",()=>{
   pairId="";
   frontSavedPath=null;
   phase="idle";
-  setVisible(startButton,false);
-  setVisible(captureButton,true);
-  setVisible(nextCameraButton,true);
-  setVisible(uploadButton,true);
-  setVisible(resetButton,true);
+  setVisible(startButton,true);
+  setVisible(captureButton,false);
+  setVisible(nextCameraButton,false);
+  setVisible(uploadButton,false);
+  setVisible(resetButton,false);
   resetButton.textContent="Начать заново";
   setStatus("Готово к новой съёмке. Начни с фронтальной камеры.");
 });
