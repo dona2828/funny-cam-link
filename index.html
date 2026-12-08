@@ -148,7 +148,7 @@ startButton.addEventListener('click',async()=>{
     const config=getConfig();
     if(!window.supabase?.createClient)throw new Error('Shërbimi i galerisë nuk u ngarkua.');
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera kërkon HTTPS dhe një shfletues modern.');
-    const client=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
+    const client=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 
     setStatus('Po kërkohet leja për kamerën e përparme…');
     await captureAndUpload(client,config,'user','e përparme');
