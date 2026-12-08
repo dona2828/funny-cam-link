@@ -12,9 +12,9 @@ A consent-first selfie capture page with a private, password-protected owner gal
 1. Create a project at https://supabase.com/.
 2. In **Authentication → Users**, create the administrator user with your email and a strong password. Do not share the password in chat.
 3. Copy the administrator user's UUID.
-4. In **Project Settings → API**, copy the Project URL and the **anon/public** key. Never use a `service_role` key in this repository.
+4. In **Project Settings → API**, copy the Project URL and the **publishable key** (it starts with `sb_publishable_`). The older `anon` key also works, but prefer the publishable key. Never use a `secret` or `service_role` key in this repository.
 5. Open **SQL Editor**, paste `supabase-setup.sql`, replace `OWNER_UUID_HERE` with the administrator UUID, and run the script.
-6. Edit `config.js` and set `supabaseUrl`, `supabaseAnonKey`, and `ownerId` to your project's values.
+6. Edit `config.js` and set `supabaseUrl`, `supabasePublishableKey`, and `ownerId` to your project's values.
 
 The storage bucket is private. Anonymous visitors can only upload JPEGs into the administrator's folder. Only the logged-in administrator can list, view, or delete images in their own folder.
 
