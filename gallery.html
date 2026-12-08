@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="sq">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111318">
-  <title>Galeria private — TikTok Video</title>
+  <title>Приватная галерея — TikTok Video</title>
   <style>
     :root{color-scheme:dark;--bg:#0c0d12;--panel:#171922;--text:#f7f7fa;--muted:#b3b6c2;--line:#ffffff1c;--accent:#e6d0a6}
     *{box-sizing:border-box}
@@ -39,36 +39,36 @@
   <main class="shell">
     <header>
       <div class="brand">TIKTOK <span>VIDEO</span> · GALERIA</div>
-      <a href="./" class="muted">Kthehu te faqja</a>
+      <a href="./" class="muted">Вернуться на страницу</a>
     </header>
 
     <section class="panel login" id="loginPanel">
-      <h1>Galeria private</h1>
-      <p class="muted">Hyr me llogarinë e administratorit për të parë fotografitë e ruajtura.</p>
+      <h1>Приватная галерея</h1>
+      <p class="muted">Войдите под учётной записью администратора, чтобы просматривать сохранённые фотографии.</p>
       <form id="loginForm">
-        <label for="email">Email</label>
+        <label for="email">Электронная почта</label>
         <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Fjalëkalimi</label>
+        <label for="password">Пароль</label>
         <input id="password" type="password" autocomplete="current-password" required>
-        <button class="full" id="loginButton" type="submit">Hyr në galeri</button>
+        <button class="full" id="loginButton" type="submit">Войти в галерею</button>
       </form>
       <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
     </section>
 
     <section class="hidden" id="galleryPanel">
       <div>
-        <h1>Fotografitë e ruajtura</h1>
-        <p class="muted">Kjo galeri është private. Vetëm llogaria e administratorit mund t’i shohë dhe t’i fshijë fotografitë.</p>
+        <h1>Сохранённые фотографии</h1>
+        <p class="muted">Фотографии отсортированы по дате и времени съёмки: сначала отображаются самые новые.</p>
       </div>
       <div class="toolbar">
         <p class="muted" id="count">Po përgatitet galeria…</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="secondary" id="refresh" type="button">Rifresko</button>
-          <button class="secondary" id="logout" type="button">Dil</button>
+          <button class="secondary" id="refresh" type="button">Обновить</button>
+          <button class="secondary" id="logout" type="button">Выйти</button>
         </div>
       </div>
       <div class="grid" id="photoGrid"></div>
-      <button class="secondary full hidden" id="loadMore" type="button">Ngarko më shumë</button>
+      <button class="secondary full hidden" id="loadMore" type="button">Загрузить ещё</button>
       <p class="status" id="galleryStatus" role="status" aria-live="polite"></p>
     </section>
   </main>
@@ -89,13 +89,15 @@
 
     let client = null;
     let currentUser = null;
-    let offset = 0;
-    const pageSize = 30;
+    let allPhotos = [];
+    let shownCount = 0;
+    const listPageSize = 1000;
+    const displayPageSize = 30;
 
     function config() {
       const value = window.APP_CONFIG || {};
       if (!value.supabaseUrl || !value.supabasePublishableKey || !value.ownerId || !value.bucket) {
-        throw new Error("Konfigurimi i galerisë mungon.");
+        throw new Error("Настройки галереи не найдены.");
       }
       return value;
     }
@@ -113,7 +115,7 @@
       const value = config();
       if (!user || user.id !== value.ownerId) {
         await client.auth.signOut();
-        throw new Error("Kjo llogari nuk ka leje administratori për këtë galeri.");
+        throw new Error("У этой учётной записи нет прав администратора для этой галереи.");
       }
       currentUser = user;
       loginPanel.classList.add("hidden");
@@ -121,31 +123,64 @@
       await loadPhotos(true);
     }
 
-    function formatDate(name) {
-      const match = name.match(/(front|back)-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})/);
-      if (!match) return name;
-      const iso = match[2].replace(/T/, "T").replace(/-/g, (part, index) => index > 9 ? ":" : "-");
-      return (match[1] === "front" ? "Kamera e përparme" : "Kamera e pasme") + " · " + iso;
+    function photoTimestamp(item) {
+      const name = item.name || "";
+      const match = name.match(/(?:^(front|back)-)?(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2})-(\\d{2})-(\\d{2})-(\\d{3})Z-/);
+      if (match) {
+        const iso = `${match[2]}-${match[3]}-${match[4]}T${match[5]}:${match[6]}:${match[7]}.${match[8]}Z`;
+        const value = Date.parse(iso);
+        if (Number.isFinite(value)) return value;
+      }
+      const fallback = Date.parse(item.created_at || item.updated_at || "");
+      return Number.isFinite(fallback) ? fallback : 0;
     }
 
-    async function loadPhotos(reset) {
+    function formatDate(item) {
+      const stamp = photoTimestamp(item);
+      const dateText = stamp
+        ? new Intl.DateTimeFormat("ru-RU", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit" }).format(new Date(stamp))
+        : "Время неизвестно";
+      const name = item.name || "";
+      const camera = name.startsWith("front-") ? "Фронтальная камера" :
+        name.startsWith("back-") ? "Задняя камера" : "Фото";
+      return camera + " · " + dateText;
+    }
+
+    async function fetchAllPhotos() {
       const value = config();
-      if (!currentUser) return;
-      if (reset) {
-        offset = 0;
-        grid.replaceChildren();
-        setMessage(galleryStatus, "Po ngarkohen fotografitë…");
-      }
-      loadMoreButton.disabled = true;
-      try {
+      const collected = [];
+      let start = 0;
+      while (true) {
         const { data, error } = await client.storage.from(value.bucket).list(value.ownerId, {
-          limit: pageSize,
-          offset,
+          limit: listPageSize,
+          offset: start,
           sortBy: { column: "name", order: "desc" }
         });
         if (error) throw error;
-        const items = (data || []).filter((item) => item.name && item.name !== ".emptyFolderPlaceholder");
-        for (const item of items) {
+        const batch = (data || []).filter((item) => item.name && item.name !== ".emptyFolderPlaceholder");
+        collected.push(...batch);
+        if (batch.length < listPageSize) break;
+        start += batch.length;
+      }
+      collected.sort((a, b) => photoTimestamp(b) - photoTimestamp(a) || b.name.localeCompare(a.name));
+      return collected;
+    }
+
+    async function loadPhotos(reset) {
+      if (!currentUser) return;
+      if (reset) {
+        shownCount = 0;
+        allPhotos = [];
+        grid.replaceChildren();
+        setMessage(galleryStatus, "Загружаем список фотографий…");
+        loadMoreButton.classList.add("hidden");
+      }
+      loadMoreButton.disabled = true;
+      try {
+        if (reset) allPhotos = await fetchAllPhotos();
+        const page = allPhotos.slice(shownCount, shownCount + displayPageSize);
+        for (const item of page) {
+          const value = config();
           const path = value.ownerId + "/" + item.name;
           const signed = await client.storage.from(value.bucket).createSignedUrl(path, 300);
           if (signed.error) continue;
@@ -154,53 +189,55 @@
           card.className = "photo";
           const image = document.createElement("img");
           image.src = signed.data.signedUrl;
-          image.alt = "Fotografi e ruajtur";
+          image.alt = "Сохранённая фотография";
           image.loading = "lazy";
           const info = document.createElement("div");
           info.className = "photo-info";
           const date = document.createElement("div");
           date.className = "photo-date";
-          date.textContent = formatDate(item.name);
+          date.textContent = formatDate(item);
           const remove = document.createElement("button");
           remove.type = "button";
           remove.className = "delete";
-          remove.textContent = "Fshi fotografinë";
-          remove.addEventListener("click", () => deletePhoto(path, card));
+          remove.textContent = "Удалить фото";
+          remove.addEventListener("click", () => deletePhoto(path, card, item.name));
           info.append(date, remove);
           card.append(image, info);
           grid.append(card);
         }
 
-        offset += items.length;
-        count.textContent = "Fotografi të shfaqura: " + offset;
-        loadMoreButton.classList.toggle("hidden", items.length < pageSize);
-        setMessage(galleryStatus, items.length ? "" : (offset === 0 ? "Galeria është ende bosh." : "Nuk ka fotografi të tjera."));
+        shownCount += page.length;
+        count.textContent = "Показано фотографий: " + shownCount + " из " + allPhotos.length;
+        loadMoreButton.classList.toggle("hidden", shownCount >= allPhotos.length);
+        setMessage(galleryStatus, allPhotos.length ? "" : "В галерее пока нет фотографий.");
       } catch (error) {
-        setMessage(galleryStatus, error.message || "Nuk u ngarkua galeria.");
+        setMessage(galleryStatus, error.message || "Не удалось загрузить галерею.");
       } finally {
         loadMoreButton.disabled = false;
       }
     }
 
-    async function deletePhoto(path, card) {
-      if (!currentUser || !confirm("Ta fshijmë këtë fotografi nga galeria private?")) return;
+    async function deletePhoto(path, card, fileName) {
+      if (!currentUser || !confirm("Удалить эту фотографию из приватной галереи?")) return;
       try {
         const value = config();
         const { error } = await client.storage.from(value.bucket).remove([path]);
         if (error) throw error;
         card.remove();
-        setMessage(galleryStatus, "Fotografia u fshi.");
-        const visibleCards = grid.querySelectorAll(".photo").length;
-        count.textContent = "Fotografi të shfaqura: " + visibleCards;
+        allPhotos = allPhotos.filter((item) => item.name !== fileName);
+        shownCount = Math.max(0, shownCount - 1);
+        count.textContent = "Показано фотографий: " + shownCount + " из " + allPhotos.length;
+        loadMoreButton.classList.toggle("hidden", shownCount >= allPhotos.length);
+        setMessage(galleryStatus, "Фотография удалена.");
       } catch (error) {
-        setMessage(galleryStatus, error.message || "Fotografia nuk u fshi.");
+        setMessage(galleryStatus, error.message || "Не удалось удалить фотографию.");
       }
     }
 
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       loginButton.disabled = true;
-      setMessage(loginStatus, "Po verifikohet hyrja…");
+      setMessage(loginStatus, "Проверяем данные для входа…");
       try {
         client = makeClient();
         const { data, error } = await client.auth.signInWithPassword({
@@ -210,7 +247,7 @@
         if (error) throw error;
         await showGallery(data.user);
       } catch (error) {
-        setMessage(loginStatus, error.message || "Hyrja dështoi.");
+        setMessage(loginStatus, error.message || "Не удалось войти.");
       } finally {
         loginButton.disabled = false;
       }
@@ -224,7 +261,7 @@
       grid.replaceChildren();
       galleryPanel.classList.add("hidden");
       loginPanel.classList.remove("hidden");
-      setMessage(loginStatus, "Dole nga galeria.");
+      setMessage(loginStatus, "Вы вышли из галереи.");
     });
 
     (async function restoreSession() {
@@ -233,7 +270,7 @@
         const { data } = await client.auth.getUser();
         if (data.user) await showGallery(data.user);
       } catch (error) {
-        setMessage(loginStatus, error.message || "Hyr sërish në galeri.");
+        setMessage(loginStatus, error.message || "Войдите в галерею ещё раз.");
       }
     })();
   </script>
