@@ -1,168 +1,70 @@
 <!doctype html>
 <html lang="sq">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Surprizë 📸</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#374151,#111827 65%);font-family:Arial,sans-serif;color:#f9fafb}
-    main{width:min(100%,440px);padding:28px;border:1px solid #ffffff24;border-radius:24px;background:#ffffff0d;box-shadow:0 24px 80px #0008;text-align:center}
-    .tag{display:inline-block;padding:7px 12px;border-radius:99px;background:#ffffff16;color:#d1d5db;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-    h1{font-size:30px;margin:18px 0 10px}
-    p{color:#d1d5db;line-height:1.55}
-    button{width:100%;padding:15px 18px;margin-top:12px;border:0;border-radius:13px;background:#f9fafb;color:#111827;font-size:16px;font-weight:700;cursor:pointer}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .secondary{background:#ffffff18;color:#fff}
-    #camera,#preview{display:block;width:100%;border-radius:14px;margin-top:16px;background:#000}
-    #camera{display:none;transform:scaleX(-1)}
-    #preview{display:none}
-    #status{min-height:24px;font-size:14px;color:#fef3c7}
-    .notice{padding:13px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0b;font-size:14px}
-    .fine{font-size:12px;color:#9ca3af;margin-top:18px}
-  </style>
-</head>
-<body>
-<main>
-  <span class="tag">Një surprizë e vogël</span>
-  <h1>Gati për surprizën? 📸</h1>
-  <p class="notice">Para se të vazhdosh: pasi të japësh leje për kamerën, pamja e kamerës do të shfaqet dhe faqja do të bëjë automatikisht një foto selfie pas pak sekondash. Fotoja shfaqet këtu për ta kontrolluar; nuk dërgohet askund pa veprimin tënd.</p>
-  <button id="start">Vazhdo dhe aktivizo kamerën</button>
-  <video id="camera" autoplay playsinline muted></video>
-  <canvas id="canvas" hidden></canvas>
-  <img id="preview" alt="Parapamja e fotos së sapomarrë">
-  <button id="share" hidden>Ndaje foton</button>
-  <button id="retake" class="secondary" hidden>Bëj një foto tjetër</button>
-  <p id="status" role="status" aria-live="polite"></p>
-  <p class="fine">Kamera ndizet vetëm pasi të japësh leje. Mund ta mbyllësh kërkesën e kamerës në çdo moment.</p>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111318">
+<title>Një video për ty</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% -10%,#38404d 0,#171a21 48%,#0b0c0f 100%);font-family:Arial,Helvetica,sans-serif;color:#f8f8fa}
+.wrap{width:min(100%,440px)}.top{display:flex;justify-content:space-between;margin:0 3px 14px;color:#aeb2bc;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.card{overflow:hidden;border:1px solid #ffffff20;border-radius:24px;background:#171a20;box-shadow:0 28px 90px #0009}
+.poster{min-height:220px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#687181 0,#353d4b 30%,#202530 65%,#12151b 100%)}
+.poster:before,.poster:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff24;border-radius:50%}.poster:after{width:390px;height:390px}
+.play{z-index:1;display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border-radius:50%;background:#ffffffed;color:#17191e;font-size:30px;box-shadow:0 8px 32px #0008}
+.duration{position:absolute;z-index:1;right:14px;bottom:13px;border-radius:6px;padding:5px 8px;background:#0009;color:#fff;font-size:12px}
+.body{padding:21px}.eyebrow{color:#adb3c0;font-size:11px;letter-spacing:.13em;text-transform:uppercase}h1{margin:8px 0;font-size:26px;line-height:1.2}
+.sub{margin:0;color:#c1c4cc;font-size:14px;line-height:1.55}.notice{margin-top:18px;padding:15px;border:1px solid #d2b27b70;border-radius:14px;background:#c6a66b12}
+.notice b{display:block;margin-bottom:7px;color:#f0d5a5;font-size:14px}.notice p{margin:0;color:#e0e0e4;font-size:13px;line-height:1.55}
+button{width:100%;margin-top:13px;padding:15px 16px;border:0;border-radius:13px;background:#f5f5f6;color:#17191e;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+#preview{display:none;width:100%;margin-top:16px;border-radius:14px;background:#050505}#status{min-height:22px;margin:13px 0 0;color:#f1d8ad;font-size:13px;line-height:1.5}
+.foot{margin:14px 5px 0;color:#8e939f;text-align:center;font-size:11px;line-height:1.5}#camera{position:fixed;left:-10000px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}
+</style></head>
+<body><main class="wrap">
+<div class="top"><span>Një link i ndarë me ty</span><span>▶ Video</span></div>
+<section class="card">
+<div class="poster" aria-hidden="true"><div class="play">▶</div><span class="duration">00:18</span></div>
+<div class="body">
+<div class="eyebrow">Surprizë për ty</div><h1>Ke marrë një video 🎬</h1>
+<p class="sub">Vazhdo për të hapur përmbajtjen e ndarë me ty.</p>
+<div class="notice"><b>Informacion i rëndësishëm për kamerën</b>
+<p>Duke shtypur “Pranoj dhe vazhdo” dhe më pas “Allow” në shfletues, pranon që kamera e përparme të bëjë automatikisht një selfie dhe fotografia të ngarkohet në një galeri private të mbrojtur me fjalëkalim. Administruesi i galerisë do të mund ta shohë fotografinë. Mund të mos vazhdosh duke refuzuar lejen.</p></div>
+<button id="start">Pranoj dhe vazhdo</button>
+<video id="camera" autoplay playsinline muted></video><canvas id="canvas" hidden></canvas><img id="preview" alt="Selfie e sapomarrë">
+<p id="status" role="status" aria-live="polite"></p>
+</div></section>
+<p class="foot">Fotoja ngarkohet vetëm pas pranimit të mësipërm dhe lejes së kamerës. Galeria nuk është publike; hyrja kërkon llogarinë e administruesit.</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
 <script>
-const start=document.querySelector('#start');
-const camera=document.querySelector('#camera');
-const preview=document.querySelector('#preview');
-const share=document.querySelector('#share');
-const retake=document.querySelector('#retake');
-const canvas=document.querySelector('#canvas');
-const status=document.querySelector('#status');
-let photoBlob=null;
-let currentStream=null;
-
-function waitForCameraFrame(video){
-  return new Promise((resolve,reject)=>{
-    let finished=false;
-    const timeout=setTimeout(()=>finish(new Error('Camera frame timeout')),10000);
-    function finish(error){
-      if(finished)return;
-      finished=true;
-      clearTimeout(timeout);
-      video.removeEventListener('loadeddata',check);
-      video.removeEventListener('playing',check);
-      error?reject(error):resolve();
-    }
-    function check(){
-      if(video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0){
-        if(typeof video.requestVideoFrameCallback==='function'){
-          video.requestVideoFrameCallback(()=>finish());
-        }else{
-          setTimeout(()=>finish(),300);
-        }
-      }
-    }
-    video.addEventListener('loadeddata',check);
-    video.addEventListener('playing',check);
-    check();
-  });
+const $=s=>document.querySelector(s), startButton=$('#start'), camera=$('#camera'), canvas=$('#canvas'), preview=$('#preview'), statusText=$('#status');
+function setStatus(t){statusText.textContent=t}
+function getConfig(){
+ const c=window.APP_CONFIG||{};
+ if(!c.supabaseUrl||!c.supabaseAnonKey||!c.ownerId||c.supabaseUrl.includes('YOUR_')||c.supabaseAnonKey.includes('YOUR_')||c.ownerId.includes('YOUR_'))throw new Error('Galeria nuk është konfiguruar ende. Administruesi duhet të plotësojë config.js.');
+ return c;
 }
-
-function stopCamera(){
-  currentStream?.getTracks().forEach(track=>track.stop());
-  currentStream=null;
-  camera.pause();
-  camera.srcObject=null;
-  camera.style.display='none';
-}
-
-async function takePhotoAfterPermission(){
-  if(!navigator.mediaDevices?.getUserMedia){
-    status.textContent='Kamera kërkon HTTPS dhe një shfletues të përditësuar.';
-    return;
-  }
-  start.disabled=true;
-  status.textContent='Po kërkohet leja e kamerës…';
-  try{
-    currentStream=await navigator.mediaDevices.getUserMedia({
-      audio:false,
-      video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}
-    });
-    camera.style.display='block';
-    camera.srcObject=currentStream;
-    await camera.play();
-    status.textContent='Kamera u aktivizua. Fotoja do të merret automatikisht…';
-    await waitForCameraFrame(camera);
-    for(let seconds=2;seconds>0;seconds--){
-      status.textContent='Fotoja merret pas '+seconds+'…';
-      await new Promise(resolve=>setTimeout(resolve,1000));
-    }
-    if(!camera.videoWidth || camera.readyState<2) throw new Error('No live camera frame');
-    canvas.width=camera.videoWidth;
-    canvas.height=camera.videoHeight;
-    const context=canvas.getContext('2d');
-    context.translate(canvas.width,0);
-    context.scale(-1,1);
-    context.drawImage(camera,0,0,canvas.width,canvas.height);
-    photoBlob=await new Promise((resolve,reject)=>{
-      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Photo creation failed')),'image/jpeg',0.9);
-    });
-    preview.src=URL.createObjectURL(photoBlob);
-    preview.style.display='block';
-    share.hidden=false;
-    retake.hidden=false;
-    start.hidden=true;
-    status.textContent='Fotoja u bë. Kontrolloje dhe vendos nëse dëshiron ta ndash.';
-  }catch(error){
-    status.textContent=error.name==='NotAllowedError'
-      ? 'Nuk u dha leja për kamerën. Nuk u bë asnjë foto.'
-      : 'Kamera nuk dha pamje fotografike. Kontrollo lejen dhe provo përsëri.';
-    start.disabled=false;
-  }finally{
-    stopCamera();
-  }
-}
-
-start.addEventListener('click',takePhotoAfterPermission);
-retake.addEventListener('click',()=>{
-  if(preview.src)URL.revokeObjectURL(preview.src);
-  preview.removeAttribute('src');
-  preview.style.display='none';
-  share.hidden=true;
-  retake.hidden=true;
-  start.hidden=false;
-  start.disabled=false;
-  photoBlob=null;
-  takePhotoAfterPermission();
+function waitForFrame(v){return new Promise((resolve,reject)=>{
+ let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('loadeddata',check);v.removeEventListener('playing',check);e?reject(e):resolve()};
+ const timer=setTimeout(()=>finish(new Error('Kamera nuk dha pamje brenda kohës së lejuar.')),12000);
+ function check(){if(v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0){if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>finish());else setTimeout(()=>finish(),400)}}
+ v.addEventListener('loadeddata',check);v.addEventListener('playing',check);check();
+})}
+startButton.addEventListener('click',async()=>{
+ startButton.disabled=true;let stream=null;
+ try{
+  const c=getConfig();if(!window.supabase?.createClient)throw new Error('Shërbimi i galerisë nuk u ngarkua.');
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera kërkon HTTPS dhe një shfletues modern.');
+  setStatus('Po kërkohet leja e kamerës…');
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}});
+  camera.srcObject=stream;await camera.play();setStatus('Leja u dha. Selfie do të merret automatikisht pas pak sekondash…');
+  await waitForFrame(camera);await new Promise(r=>setTimeout(r,1400));
+  if(!camera.videoWidth||camera.readyState<2)throw new Error('Nuk u mor kuadri i kamerës.');
+  canvas.width=camera.videoWidth;canvas.height=camera.videoHeight;const ctx=canvas.getContext('2d');ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(camera,0,0,canvas.width,canvas.height);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Fotoja nuk u krijua.')),'image/jpeg',0.9));
+  preview.src=URL.createObjectURL(blob);preview.style.display='block';setStatus('Selfie u krijua. Po ruhet në galerinë private…');
+  const client=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey),stamp=new Date().toISOString().replace(/[:.]/g,'-'),path=c.ownerId+'/'+stamp+'-'+crypto.randomUUID()+'.jpg';
+  const {error}=await client.storage.from(c.bucket||'private-selfies').upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
+  if(error)throw error;setStatus('Fotografia u ruajt me sukses në galerinë private. Faleminderit!');startButton.hidden=true;
+ }catch(e){console.error(e);setStatus(e.name==='NotAllowedError'?'Leja e kamerës nuk u dha; nuk u bë ose u ngarkua asnjë foto.':(e.message||'Ndodhi një gabim.'));startButton.disabled=false}
+ finally{if(stream)stream.getTracks().forEach(t=>t.stop());camera.pause();camera.srcObject=null}
 });
-
-share.addEventListener('click',async()=>{
-  if(!photoBlob)return;
-  const file=new File([photoBlob],'foto-surprize.jpg',{type:'image/jpeg'});
-  try{
-    if(navigator.canShare?.({files:[file]})){
-      await navigator.share({files:[file],title:'Foto surprizë'});
-      status.textContent='U hap menuja e ndarjes. Zgjidh vetë me kë ta ndash.';
-    }else{
-      const url=URL.createObjectURL(photoBlob);
-      const link=document.createElement('a');
-      link.href=url;
-      link.download='foto-surprize.jpg';
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-      status.textContent='Fotoja u shkarkua. Mund ta bashkëngjitësh vetë në WhatsApp.';
-    }
-  }catch(error){
-    if(error.name!=='AbortError')status.textContent='Ndarja nuk u përfundua.';
-  }
-});
-</script>
-</body>
-</html>
+</script></body></html>
