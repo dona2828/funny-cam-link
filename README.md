@@ -28,5 +28,5 @@ The site is configured to publish from `main` and the repository root.
 - The camera and automatic selfie upload are explicitly disclosed before the camera permission prompt.
 - Capture happens only after the visitor presses the consent button and grants browser camera access.
 - Do not remove or obscure this disclosure.
-- The Supabase anon key is intended for client use; do not publish a service-role key.
+- The Supabase publishable key is designed for client use; do not publish a secret or service-role key.
 - This demo allows public uploads into one owner's folder. There is a 5 MB JPEG-only limit, but a public link can still receive unwanted uploads. For production use, add rate limiting and bot/abuse prevention.
