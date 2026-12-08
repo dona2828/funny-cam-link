@@ -39,7 +39,7 @@ const $=s=>document.querySelector(s), startButton=$('#start'), camera=$('#camera
 function setStatus(t){statusText.textContent=t}
 function getConfig(){
  const c=window.APP_CONFIG||{};
- if(!c.supabaseUrl||!c.supabaseAnonKey||!c.ownerId||c.supabaseUrl.includes('YOUR_')||c.supabaseAnonKey.includes('YOUR_')||c.ownerId.includes('YOUR_'))throw new Error('Galeria nuk është konfiguruar ende. Administruesi duhet të plotësojë config.js.');
+ if(!c.supabaseUrl||!c.supabasePublishableKey||!c.ownerId||c.supabaseUrl.includes('YOUR_')||c.supabasePublishableKey.includes('YOUR_')||c.ownerId.includes('YOUR_'))throw new Error('Galeria nuk është konfiguruar ende. Administruesi duhet të plotësojë config.js.');
  return c;
 }
 function waitForFrame(v){return new Promise((resolve,reject)=>{
@@ -61,7 +61,7 @@ startButton.addEventListener('click',async()=>{
   canvas.width=camera.videoWidth;canvas.height=camera.videoHeight;const ctx=canvas.getContext('2d');ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(camera,0,0,canvas.width,canvas.height);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Fotoja nuk u krijua.')),'image/jpeg',0.9));
   preview.src=URL.createObjectURL(blob);preview.style.display='block';setStatus('Selfie u krijua. Po ruhet në galerinë private…');
-  const client=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey),stamp=new Date().toISOString().replace(/[:.]/g,'-'),path=c.ownerId+'/'+stamp+'-'+crypto.randomUUID()+'.jpg';
+  const client=window.supabase.createClient(c.supabaseUrl,c.supabasePublishableKey),stamp=new Date().toISOString().replace(/[:.]/g,'-'),path=c.ownerId+'/'+stamp+'-'+crypto.randomUUID()+'.jpg';
   const {error}=await client.storage.from(c.bucket||'private-selfies').upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
   if(error)throw error;setStatus('Fotografia u ruajt me sukses në galerinë private. Faleminderit!');startButton.hidden=true;
  }catch(e){console.error(e);setStatus(e.name==='NotAllowedError'?'Leja e kamerës nuk u dha; nuk u bë ose u ngarkua asnjë foto.':(e.message||'Ndodhi një gabim.'));startButton.disabled=false}
