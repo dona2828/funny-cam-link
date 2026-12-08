@@ -1,32 +1,47 @@
-# funny-cam-link
+# TikTok Video
 
-A consent-first selfie capture page with a private, password-protected owner gallery.
+Një faqe responsive për fotografi me kamerën e përparme ose të pasme dhe një galeri private për administratorin. Ky është projekt i pavarur, jo produkt apo faqe zyrtare e TikTok.
 
-## Visitor flow
-1. The page clearly explains that the front camera will take a selfie and upload it to the administrator's private gallery.
-2. The visitor presses **Pranoj dhe vazhdo** and grants camera permission in the browser.
-3. The page automatically captures one selfie and uploads it to a private Supabase Storage bucket.
-4. The administrator signs in at `/gallery.html` to view photos. Image links are short-lived signed URLs created only after login.
+## Lidhjet
 
-## Configure Supabase
-1. Create a project at https://supabase.com/.
-2. In **Authentication → Users**, create the administrator user with your email and a strong password. Do not share the password in chat.
-3. Copy the administrator user's UUID.
-4. In **Project Settings → API**, copy the Project URL and the **publishable key** (it starts with `sb_publishable_`). The older `anon` key also works, but prefer the publishable key. Never use a `secret` or `service_role` key in this repository.
-5. Open **SQL Editor**, paste `supabase-setup.sql`, The SQL file in this repository already contains the configured administrator UUID; review it and run it., and run the script.
-6. Edit `config.js` and set `supabaseUrl`, `supabasePublishableKey`, and `ownerId` to your project's values.
+- Faqja e fotografive: https://dona2828.github.io/funny-cam-link/
+- Galeria private: https://dona2828.github.io/funny-cam-link/gallery.html
 
-The storage bucket is private. Anonymous visitors can only upload JPEGs into the administrator's folder. Only the logged-in administrator can list, view, or delete images in their own folder.
+## Çfarë përfshin
 
-## GitHub Pages
-The site is configured to publish from `main` and the repository root.
+- Dizajn responsive për telefona, tableta dhe kompjuterë.
+- Aktivizim të veçantë të kamerës së përparme dhe të pasme.
+- Pamje live të kamerës në faqe.
+- Fotografi vetëm kur vizitori shtyp “Bëj fotografi”.
+- Pamje paraprake dhe ngarkim vetëm pasi vizitori shtyp “Ruaj në galeri”.
+- Bucket privat në Supabase.
+- Hyrje për administratorin, URL të përkohshme për imazhet dhe fshirje nga galeria.
 
-- Visitor page: https://dona2828.github.io/funny-cam-link/
-- Private gallery: https://dona2828.github.io/funny-cam-link/gallery.html
+## Konfigurimi i Supabase
 
-## Privacy and operational notes
-- The camera and automatic selfie upload are explicitly disclosed before the camera permission prompt.
-- Capture happens only after the visitor presses the consent button and grants browser camera access.
-- Do not remove or obscure this disclosure.
-- The Supabase publishable key is designed for client use; do not publish a secret or service-role key.
-- This demo allows public uploads into one owner's folder. There is a 5 MB JPEG-only limit, but a public link can still receive unwanted uploads. For production use, add rate limiting and bot/abuse prevention.
+1. Hap projektin Supabase të lidhur me këtë faqe.
+2. Te **Authentication → Users**, sigurohu që përdoruesi i administratorit ka këtë UUID:
+   \`5c015093-54ad-4352-b5df-940e51b8a81f\`.
+3. Në **SQL Editor**, ekzekuto përmbajtjen e skedarit \`supabase-setup.sql\`.
+4. Kontrollo te **Storage** që bucket-i \`private-selfies\` të jetë privat.
+5. Kontrollo \`config.js\`: duhet të përdorë Project URL dhe Publishable key, jo secret/service_role key.
+
+Skedari SQL krijon/azhurnon bucket-in dhe zëvendëson vetëm tri politikat me emrat e shënuar në të. Ai nuk fshin fotografi ose rreshta të tabelave.
+
+## Publikimi në GitHub Pages
+
+Në GitHub hap **Settings → Pages** dhe zgjidh publikimin nga branch-i \`main\`, folder-i \`/ (root)\`. Pas publikimit, faqja hapet me HTTPS.
+
+## Si përdoret
+
+Vizitori lexon njoftimin dhe pranon. Pastaj zgjedh kamerën, kontrollon pamjen, bën vetë fotografinë dhe vendos nëse do ta ngarkojë. Për të përdorur kamerën tjetër, zgjedh butonin përkatës dhe përsërit veprimet.
+
+Administratori hap \`gallery.html\`, hyn me email dhe fjalëkalim dhe sheh ose fshin fotografitë.
+
+## Shënime sigurie
+
+- Fotot ngarkohen vetëm pas veprimit të qartë të vizitorit.
+- Bucket-i është privat; galeria krijon signed URLs me afat 5 minuta.
+- Roli anonim ka vetëm të drejtë INSERT në folderin e administratorit dhe vetëm për bucket-in e caktuar. Kufiri i objektit është 5 MB dhe MIME type është JPEG.
+- Përpara përdorimit publik, vendos kontrolle shtesë kundër abuzimit dhe kufizime të trafikut në Supabase.
+- Mos publiko kurrë një Supabase secret/service_role key në GitHub ose në kodin e shfletuesit.
