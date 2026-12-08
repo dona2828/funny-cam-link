@@ -58,7 +58,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <section class="hidden" id="galleryPanel">
     <div>
       <h1>Fotografitë e ruajtura</h1>
-      <p class="muted">Çdo fotografi shfaqet veçmas. Fotot renditen sipas datës dhe orës së fotografimit, nga më e reja te më e vjetra.</p>
+      <p class="muted">Çdo fotografi shfaqet veçmas. Për çdo fotografim, Front shfaqet e para dhe Back menjëherë pas saj. Çifti më i ri shfaqet i pari.</p>
     </div>
     <div class="toolbar">
       <p class="muted" id="count">Galeria po përgatitet…</p>
@@ -148,6 +148,85 @@ function formatDate(item){
     hour:"2-digit",minute:"2-digit",second:"2-digit"
   }).format(new Date(stamp));
 }
+function filePairId(item){
+  const name=item.name||"";
+  const match=name.match(/^(?:front|back)-.+-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]+)\.jpg$/i);
+  return match?match[1].toLowerCase():null;
+}
+function orderFrontBack(items){
+  const fronts=items.filter(item=>(item.name||"").toLowerCase().startsWith("front-"))
+    .sort((a,b)=>photoTimestamp(a)-photoTimestamp(b));
+  const backs=items.filter(item=>(item.name||"").toLowerCase().startsWith("back-"))
+    .sort((a,b)=>photoTimestamp(a)-photoTimestamp(b));
+  const usedBacks=new Set();
+  const groups=[];
+
+  // First match files created by the current upload flow, which share one ID.
+  const backsById=new Map();
+  for(const back of backs){
+    const id=filePairId(back);
+    if(id){
+      if(!backsById.has(id))backsById.set(id,[]);
+      backsById.get(id).push(back);
+    }
+  }
+  for(const front of fronts){
+    const id=filePairId(front);
+    const exact=(id&&backsById.get(id)||[]).find(back=>!usedBacks.has(back.name));
+    if(exact){
+      usedBacks.add(exact.name);
+      groups.push({photos:[front,exact],time:Math.max(photoTimestamp(front),photoTimestamp(exact))});
+    }else{
+      groups.push({photos:[front],time:photoTimestamp(front),needsBack:true});
+    }
+  }
+
+  // Older uploads used different IDs. Match each unmatched front with the
+  // closest following back within five minutes, without merging photo cards.
+  const unmatchedFrontGroups=groups.filter(group=>group.needsBack);
+  for(const group of unmatchedFrontGroups){
+    const front=group.photos[0];
+    const frontTime=photoTimestamp(front);
+    if(!frontTime)continue;
+    let best=null;
+    let bestDelta=Infinity;
+    for(const back of backs){
+      if(usedBacks.has(back.name))continue;
+      const backTime=photoTimestamp(back);
+      const delta=backTime-frontTime;
+      if(delta>=0&&delta<=5*60*1000&&delta<bestDelta){
+        best=back;
+        bestDelta=delta;
+      }
+    }
+    if(best){
+      group.photos.push(best);
+      group.time=Math.max(group.time,photoTimestamp(best));
+      delete group.needsBack;
+      usedBacks.add(best.name);
+    }
+  }
+
+  for(const back of backs){
+    if(!usedBacks.has(back.name)){
+      groups.push({photos:[back],time:photoTimestamp(back)});
+    }
+  }
+  for(const item of items){
+    const name=(item.name||"").toLowerCase();
+    if(!name.startsWith("front-")&&!name.startsWith("back-")){
+      groups.push({photos:[item],time:photoTimestamp(item)});
+    }
+  }
+
+  groups.sort((a,b)=>{
+    const timeDifference=b.time-a.time;
+    if(timeDifference)return timeDifference;
+    return cameraOrder(a.photos[0])-cameraOrder(b.photos[0]);
+  });
+  return groups.flatMap(group=>group.photos);
+}
+
 async function fetchAllPhotos(){
   const value=config();
   const collected=[];
@@ -164,12 +243,7 @@ async function fetchAllPhotos(){
     if(batch.length<listPageSize)break;
     offset+=batch.length;
   }
-  collected.sort((a,b)=>
-    photoTimestamp(b)-photoTimestamp(a) ||
-    cameraOrder(a)-cameraOrder(b) ||
-    (a.name||"").localeCompare(b.name||"")
-  );
-  return collected;
+  return orderFrontBack(collected);
 }
 async function renderPhoto(item){
   const value=config();
