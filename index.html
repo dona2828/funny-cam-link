@@ -1,188 +1,223 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111318">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
 <title>Видео для тебя</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% -10%,#38404d 0,#171a21 48%,#0b0c0f 100%);font-family:Arial,Helvetica,sans-serif;color:#f8f8fa}
-.wrap{width:min(100%,440px)}.top{display:flex;justify-content:space-between;margin:0 3px 14px;color:#aeb2bc;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% -10%,#38404d 0,#171a21 48%,#0b0c0f 100%);font-family:Arial,Helvetica,sans-serif;color:#f8f8fa}
+.wrap{width:min(100%,460px)}
+.top{display:flex;justify-content:space-between;margin:0 3px 14px;color:#aeb2bc;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
 .card{overflow:hidden;border:1px solid #ffffff20;border-radius:24px;background:#171a20;box-shadow:0 28px 90px #0009}
-.poster{min-height:220px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#687181 0,#353d4b 30%,#202530 65%,#12151b 100%)}
-.poster:before,.poster:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff24;border-radius:50%}.poster:after{width:390px;height:390px}
+.poster{min-height:210px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#687181 0,#353d4b 30%,#202530 65%,#12151b 100%)}
+.poster:before,.poster:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff24;border-radius:50%}
+.poster:after{width:390px;height:390px}
 .play{z-index:1;display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border-radius:50%;background:#ffffffed;color:#17191e;font-size:30px;box-shadow:0 8px 32px #0008}
 .duration{position:absolute;z-index:1;right:14px;bottom:13px;border-radius:6px;padding:5px 8px;background:#0009;color:#fff;font-size:12px}
-.body{padding:21px}.eyebrow{color:#adb3c0;font-size:11px;letter-spacing:.13em;text-transform:uppercase}h1{margin:8px 0;font-size:26px;line-height:1.2}
-.sub{margin:0;color:#c1c4cc;font-size:14px;line-height:1.55}.notice{margin-top:18px;padding:15px;border:1px solid #d2b27b70;border-radius:14px;background:#c6a66b12}
-.notice b{display:block;margin-bottom:7px;color:#f0d5a5;font-size:14px}.notice p{margin:0;color:#e0e0e4;font-size:13px;line-height:1.55}
-button{width:100%;margin-top:13px;padding:15px 16px;border:0;border-radius:13px;background:#f5f5f6;color:#17191e;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-#preview{display:none;width:100%;margin-top:16px;border-radius:14px;background:#050505}#status{min-height:22px;margin:13px 0 0;color:#f1d8ad;font-size:13px;line-height:1.5}
-.foot{margin:14px 5px 0;color:#8e939f;text-align:center;font-size:11px;line-height:1.5}#camera{position:fixed;left:-10000px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}
-</style></head>
-<body><main class="wrap">
-<div class="top"><span>Ссылка для тебя</span><span>▶ Видео</span></div>
-<section class="card">
-<div class="poster" aria-hidden="true"><div class="play">▶</div><span class="duration">00:18</span></div>
-<div class="body">
-<div class="eyebrow">Сюрприз для тебя</div><h1>Ты получил(а) видео 🎬</h1>
-<p class="sub">Продолжи, чтобы открыть материал, которым с тобой поделились.</p>
-<div class="notice"><b>Важная информация о камере</b>
-<p>Нажимая «Согласен и продолжить» и предоставляя доступ к камерам, вы соглашаетесь на автоматическое создание двух фотографий: одной фронтальной камерой и одной задней камерой. Обе фотографии будут загружены в приватную галерею администратора, где он сможет их просматривать. Камеры будут включаться по очереди. Вы можете отказаться, не нажимая кнопку согласия или не предоставляя разрешение.</p></div>
-<button id="start">Согласен(на) и продолжить</button>
-<video id="camera" autoplay playsinline muted></video><canvas id="canvas" hidden></canvas><img id="preview" alt="Предварительный просмотр фотографии">
-<p id="status" role="status" aria-live="polite"></p>
-</div></section>
-<p class="foot">Фотографии создаются после согласия и предоставления доступа к камерам, а затем сохраняются в приватной галерее администратора. Галерея не является общедоступной.</p>
+.body{padding:21px}
+.eyebrow{color:#adb3c0;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+h1{margin:8px 0;font-size:26px;line-height:1.2}
+.sub{margin:0;color:#c1c4cc;font-size:14px;line-height:1.55}
+.notice{margin-top:18px;padding:15px;border:1px solid #d2b27b70;border-radius:14px;background:#c6a66b12}
+.notice b{display:block;margin-bottom:7px;color:#f0d5a5;font-size:14px}
+.notice p{margin:0;color:#e0e0e4;font-size:13px;line-height:1.55}
+button{width:100%;margin-top:13px;padding:15px 16px;border:0;border-radius:13px;background:#f5f5f6;color:#17191e;font-size:15px;font-weight:700;cursor:pointer}
+button.secondary{background:#353b47;color:#f8f8fa}
+button:disabled{opacity:.55;cursor:wait}
+#camera{display:none;width:100%;max-height:420px;margin-top:16px;border-radius:14px;background:#050505;object-fit:contain;transform:scaleX(-1)}
+.previews{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.preview-card{min-width:0;padding:8px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+.preview-card img{display:none;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.preview-label{margin-top:6px;color:#d5d7de;text-align:center;font-size:12px}
+#status{min-height:22px;margin:13px 0 0;color:#f1d8ad;font-size:13px;line-height:1.5}
+.foot{margin:14px 5px 0;color:#8e939f;text-align:center;font-size:11px;line-height:1.5}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>Ссылка для тебя</span><span>▶ Видео</span></div>
+  <section class="card">
+    <div class="poster" aria-hidden="true"><div class="play">▶</div><span class="duration">00:18</span></div>
+    <div class="body">
+      <div class="eyebrow">Сюрприз для тебя</div>
+      <h1>Ты получил(а) видео 🎬</h1>
+      <p class="sub">Продолжи, чтобы открыть материал, которым с тобой поделились.</p>
+      <div class="notice">
+        <b>Важная информация об использовании камеры</b>
+        <p>Эта страница не воспроизводит видео. Она позволяет сделать две фотографии: одну фронтальной камерой и одну задней камерой. Камера включается только после твоего нажатия и с разрешения браузера; изображение с камеры видно на экране. Каждую фотографию ты делаешь отдельным нажатием, можешь просмотреть её, а загрузка обеих фотографий в приватную галерею администратора начинается только после отдельного подтверждения. Не продолжай, если не согласен(на).</p>
+      </div>
+      <button id="start" type="button">Открыть фронтальную камеру</button>
+      <video id="camera" autoplay playsinline muted aria-label="Предварительный просмотр камеры"></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="previews">
+        <div class="preview-card"><img id="frontPreview" alt="Предварительный просмотр Front"><div class="preview-label">Front</div></div>
+        <div class="preview-card"><img id="backPreview" alt="Предварительный просмотр Back"><div class="preview-label">Back</div></div>
+      </div>
+      <button id="capture" type="button" class="hidden">Сделать фото Front</button>
+      <button id="nextCamera" type="button" class="hidden">Открыть заднюю камеру</button>
+      <button id="uploadPhotos" type="button" class="hidden">Загрузить обе фотографии</button>
+      <button id="reset" type="button" class="secondary hidden">Начать заново</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <p class="foot">Фотографирование и загрузка выполняются только после отдельных действий пользователя. Фотографии сохраняются в приватной галерее администратора.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
 <script>
-const $=s=>document.querySelector(s);
-const startButton=$('#start');
-const camera=$('#camera');
-const canvas=$('#canvas');
-const preview=$('#preview');
-const statusText=$('#status');
-
-let busy=false;
-let previewUrl=null;
+const $=selector=>document.querySelector(selector);
+const startButton=$("#start");
+const captureButton=$("#capture");
+const nextCameraButton=$("#nextCamera");
+const uploadButton=$("#uploadPhotos");
+const resetButton=$("#reset");
+const camera=$("#camera");
+const canvas=$("#canvas");
+const frontPreview=$("#frontPreview");
+const backPreview=$("#backPreview");
+const statusText=$("#status");
+let activeStream=null;
+let phase="idle";
+let frontBlob=null;
+let backBlob=null;
+let frontUrl=null;
+let backUrl=null;
+let pairTimestamp="";
+let pairId="";
+let frontSavedPath=null;
 
 function setStatus(message){statusText.textContent=message}
-
 function getConfig(){
   const c=window.APP_CONFIG||{};
-  if(!c.supabaseUrl||!c.supabasePublishableKey||!c.ownerId||c.supabaseUrl.includes('YOUR_')||c.supabasePublishableKey.includes('YOUR_')||c.ownerId.includes('YOUR_')){
-    throw new Error('Галерея ещё не настроена. Администратору необходимо заполнить config.js.');
+  if(!c.supabaseUrl||!c.supabasePublishableKey||!c.ownerId||c.supabaseUrl.includes("YOUR_")||c.supabasePublishableKey.includes("YOUR_")||c.ownerId.includes("YOUR_")){
+    throw new Error("Галерея ещё не настроена. Администратору необходимо заполнить config.js.");
   }
   return c;
 }
-
-function stopStream(stream){
-  if(stream)stream.getTracks().forEach(track=>track.stop());
+function stopCamera(){
+  if(activeStream)activeStream.getTracks().forEach(track=>track.stop());
+  activeStream=null;
   camera.pause();
   camera.srcObject=null;
+  camera.style.display="none";
 }
-
-function waitForFrame(video){
-  return new Promise((resolve,reject)=>{
-    let finished=false;
-    const finish=error=>{
-      if(finished)return;
-      finished=true;
-      clearTimeout(timer);
-      video.removeEventListener('loadeddata',check);
-      video.removeEventListener('playing',check);
-      error?reject(error):resolve();
-    };
-    const timer=setTimeout(()=>finish(new Error('Камера не передала изображение за отведённое время.')),12000);
-    function check(){
-      if(video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0){
-        if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>finish());
-        else setTimeout(()=>finish(),350);
-      }
-    }
-    video.addEventListener('loadeddata',check);
-    video.addEventListener('playing',check);
-    check();
+function clearPreviews(){
+  if(frontUrl)URL.revokeObjectURL(frontUrl);
+  if(backUrl)URL.revokeObjectURL(backUrl);
+  frontUrl=null;backUrl=null;
+  frontPreview.removeAttribute("src");backPreview.removeAttribute("src");
+  frontPreview.style.display="none";backPreview.style.display="none";
+}
+async function openCamera(facingMode){
+  stopCamera();
+  camera.style.transform=facingMode==="user"?"scaleX(-1)":"none";
+  setStatus(facingMode==="user"
+    ?"Разреши доступ к фронтальной камере. Изображение появится на экране."
+    :"Разреши доступ к задней камере. Изображение появится на экране.");
+  activeStream=await navigator.mediaDevices.getUserMedia({
+    audio:false,
+    video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}}
+  });
+  camera.srcObject=activeStream;
+  camera.style.display="block";
+  await camera.play();
+  if(camera.readyState<2||!camera.videoWidth){
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error("Камера не передала изображение.")),10000);
+      camera.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve();},{once:true});
+    });
+  }
+  phase=facingMode==="user"?"front-live":"back-live";
+  captureButton.hidden=false;
+  captureButton.textContent=facingMode==="user"?"Сделать фото Front":"Сделать фото Back";
+  startButton.hidden=true;nextCameraButton.hidden=true;uploadButton.hidden=true;
+  resetButton.hidden=false;
+  setStatus(facingMode==="user"
+    ?"Фронтальная камера включена. Проверь изображение и нажми «Сделать фото Front»."
+    :"Задняя камера включена. Проверь изображение и нажми «Сделать фото Back».");
+}
+async function takePhoto(){
+  if(!activeStream||camera.readyState<2||!camera.videoWidth||!camera.videoHeight)throw new Error("Камера ещё не готова.");
+  canvas.width=camera.videoWidth;canvas.height=camera.videoHeight;
+  const context=canvas.getContext("2d");
+  if(phase==="front-live"){context.translate(canvas.width,0);context.scale(-1,1)}
+  context.drawImage(camera,0,0,canvas.width,canvas.height);
+  return await new Promise((resolve,reject)=>{
+    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не удалось создать фотографию.")),"image/jpeg",0.9);
   });
 }
-
-async function captureAndUpload(client,config,facingMode,filePrefix,label){
-  let stream=null;
-  try{
-    setStatus('Включается камера '+label+'…');
-    stream=await navigator.mediaDevices.getUserMedia({
-      audio:false,
-      video:{
-        facingMode:{exact:facingMode},
-        width:{ideal:1280},
-        height:{ideal:720}
-      }
-    });
-    camera.srcObject=stream;
-    await camera.play();
-    await waitForFrame(camera);
-    await new Promise(resolve=>setTimeout(resolve,900));
-
-    if(camera.readyState<2||!camera.videoWidth||!camera.videoHeight){
-      throw new Error('Не удалось получить изображение с камеры '+label+'.');
-    }
-
-    canvas.width=camera.videoWidth;
-    canvas.height=camera.videoHeight;
-    const context=canvas.getContext('2d');
-    if(facingMode==='user'){
-      context.translate(canvas.width,0);
-      context.scale(-1,1);
-    }
-    context.drawImage(camera,0,0,canvas.width,canvas.height);
-
-    const blob=await new Promise((resolve,reject)=>{
-      canvas.toBlob(file=>file?resolve(file):reject(new Error('Не удалось создать фотографию.')),'image/jpeg',0.9);
-    });
-
-    if(previewUrl)URL.revokeObjectURL(previewUrl);
-    previewUrl=URL.createObjectURL(blob);
-    preview.src=previewUrl;
-    preview.style.display='block';
-
-    const timestamp=new Date().toISOString().replace(/[:.]/g,'-');
-    const uniqueId=crypto.randomUUID?crypto.randomUUID():String(Date.now());
-    const path=config.ownerId+'/'+filePrefix+'-'+timestamp+'-'+uniqueId+'.jpg';
-
-    setStatus('Фотография с камеры '+label+' создана. Она сохраняется в приватной галерее…');
-    const {error}=await client.storage.from(config.bucket||'private-selfies').upload(path,blob,{
-      contentType:'image/jpeg',
-      cacheControl:'3600',
-      upsert:false
-    });
-    if(error)throw error;
-    return true;
-  }finally{
-    stopStream(stream);
-  }
-}
-
-startButton.addEventListener('click',async()=>{
-  if(busy)return;
-  busy=true;
+startButton.addEventListener("click",async()=>{
   startButton.disabled=true;
-  let frontSaved=false;
-
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Для доступа к камере требуется HTTPS и современный браузер.");
+    await openCamera("user");
+  }catch(error){stopCamera();setStatus(error.message||"Не удалось открыть фронтальную камеру.");startButton.hidden=false}
+  finally{startButton.disabled=false}
+});
+captureButton.addEventListener("click",async()=>{
+  captureButton.disabled=true;
+  try{
+    const blob=await takePhoto();
+    stopCamera();
+    if(phase==="front-live"){
+      frontBlob=blob;
+      if(frontUrl)URL.revokeObjectURL(frontUrl);
+      frontUrl=URL.createObjectURL(blob);frontPreview.src=frontUrl;frontPreview.style.display="block";
+      phase="front-done";captureButton.hidden=true;nextCameraButton.hidden=false;
+      setStatus("Фото Front готово. Проверь его и нажми, чтобы открыть заднюю камеру.");
+    }else if(phase==="back-live"){
+      backBlob=blob;
+      if(backUrl)URL.revokeObjectURL(backUrl);
+      backUrl=URL.createObjectURL(blob);backPreview.src=backUrl;backPreview.style.display="block";
+      phase="back-done";captureButton.hidden=true;uploadButton.hidden=false;
+      setStatus("Фото Back готово. Проверь обе фотографии. Загрузка начнётся только после твоего подтверждения.");
+    }
+  }catch(error){setStatus(error.message||"Не удалось сделать фотографию.")}
+  finally{captureButton.disabled=false}
+});
+nextCameraButton.addEventListener("click",async()=>{
+  nextCameraButton.disabled=true;
+  try{await openCamera("environment")}
+  catch(error){stopCamera();setStatus(error.message||"Не удалось открыть заднюю камеру.");nextCameraButton.hidden=false}
+  finally{nextCameraButton.disabled=false}
+});
+uploadButton.addEventListener("click",async()=>{
+  if(!frontBlob||!backBlob)return;
+  uploadButton.disabled=true;
   try{
     const config=getConfig();
-    if(!window.supabase?.createClient)throw new Error('Не удалось загрузить сервис галереи.');
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для доступа к камере требуется HTTPS и современный браузер.');
-
+    if(!window.supabase?.createClient)throw new Error("Не удалось загрузить сервис галереи.");
     const client=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey,{
       auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
     });
-
-    setStatus('Запрашивается разрешение на использование фронтальной камеры…');
-    await captureAndUpload(client,config,'user','front','фронтальная');
-    frontSaved=true;
-
-    setStatus('Фотография с фронтальной камеры сохранена. Теперь запрашивается разрешение на использование задней камеры…');
-    await captureAndUpload(client,config,'environment','back','задняя');
-
-    setStatus('Обе фотографии успешно сохранены в приватной галерее.');
-    startButton.hidden=true;
-  }catch(error){
-    console.error(error);
-    let message=error.name==='NotAllowedError'
-      ?'Разрешение на использование камеры не предоставлено. Продолжить невозможно.'
-      :error.name==='OverconstrainedError'
-        ?'Запрошенная камера недоступна на этом устройстве.'
-        :(error.message||'Во время съёмки или загрузки произошла ошибка.');
-    if(frontSaved&&error.name==='OverconstrainedError'){
-      message='Фотография с фронтальной камеры сохранена, но задняя камера недоступна на этом устройстве.';
-    }else if(frontSaved){
-      message='Фотография с фронтальной камеры сохранена. Не удалось завершить съёмку задней камерой: '+message;
+    if(!pairId){pairTimestamp=new Date().toISOString().replace(/[:.]/g,"-");pairId=crypto.randomUUID?crypto.randomUUID():String(Date.now())}
+    const bucket=config.bucket||"private-selfies";
+    if(!frontSavedPath){
+      frontSavedPath=config.ownerId+"/front-"+pairTimestamp+"-"+pairId+".jpg";
+      setStatus("Загружается фото Front в приватную галерею…");
+      const frontResult=await client.storage.from(bucket).upload(frontSavedPath,frontBlob,{contentType:"image/jpeg",cacheControl:"3600",upsert:false});
+      if(frontResult.error)throw frontResult.error;
     }
-    setStatus(message);
-    startButton.disabled=false;
-  }finally{
-    busy=false;
-  }
+    const backPath=config.ownerId+"/back-"+pairTimestamp+"-"+pairId+".jpg";
+    setStatus("Фото Front сохранено. Загружается фото Back…");
+    const backResult=await client.storage.from(bucket).upload(backPath,backBlob,{contentType:"image/jpeg",cacheControl:"3600",upsert:false});
+    if(backResult.error)throw backResult.error;
+    setStatus("Обе фотографии сохранены. В приватной галерее они будут показаны вместе: сначала Front, затем Back.");
+    uploadButton.hidden=true;resetButton.textContent="Сделать новую пару фотографий";
+  }catch(error){console.error(error);setStatus("Не удалось завершить загрузку: "+(error.message||"неизвестная ошибка")+". Попробуй снова.")}
+  finally{uploadButton.disabled=false}
 });
-
-window.addEventListener('pagehide',()=>stopStream(camera.srcObject));
-</script></body></html>
+resetButton.addEventListener("click",()=>{
+  stopCamera();clearPreviews();
+  frontBlob=null;backBlob=null;pairTimestamp="";pairId="";frontSavedPath=null;phase="idle";
+  startButton.hidden=false;captureButton.hidden=true;nextCameraButton.hidden=true;uploadButton.hidden=true;
+  resetButton.hidden=true;resetButton.textContent="Начать заново";
+  setStatus("Готово к новой съёмке. Начни с фронтальной камеры.");
+});
+window.addEventListener("pagehide",stopCamera);
+</script>
+</body>
+</html>
