@@ -1,5 +1,5 @@
 -- Run this in Supabase Dashboard > SQL Editor.
--- Replace OWNER_UUID_HERE with the Auth user UUID of the gallery administrator.
+-- Replace 5c015093-54ad-4352-b5df-940e51b8a81f with the Auth user UUID of the gallery administrator.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('private-selfies', 'private-selfies', false, 5242880, array['image/jpeg'])
 on conflict (id) do update
@@ -12,7 +12,7 @@ for insert
 to anon
 with check (
   bucket_id = 'private-selfies'
-  and (storage.foldername(name))[1] = 'OWNER_UUID_HERE'
+  and (storage.foldername(name))[1] = '5c015093-54ad-4352-b5df-940e51b8a81f'
 );
 
 drop policy if exists "Gallery owner can list and view own selfies" on storage.objects;
