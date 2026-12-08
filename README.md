@@ -1,47 +1,40 @@
-# TikTok Video
+# TikTok Video — faqe surprizë
 
-Një faqe responsive për fotografi me kamerën e përparme ose të pasme dhe një galeri private për administratorin. Ky është projekt i pavarur, jo produkt apo faqe zyrtare e TikTok.
+Faqe e pavarur me pamje të ngjashme me një kartë video. Nuk është produkt apo faqe zyrtare e TikTok.
 
 ## Lidhjet
 
-- Faqja e fotografive: https://dona2828.github.io/funny-cam-link/
+- Faqja kryesore: https://dona2828.github.io/funny-cam-link/
 - Galeria private: https://dona2828.github.io/funny-cam-link/gallery.html
 
-## Çfarë përfshin
+## Si funksionon
 
-- Dizajn responsive për telefona, tableta dhe kompjuterë.
-- Aktivizim të veçantë të kamerës së përparme dhe të pasme.
-- Pamje live të kamerës në faqe.
-- Fotografi vetëm kur vizitori shtyp “Bëj fotografi”.
-- Pamje paraprake dhe ngarkim vetëm pasi vizitori shtyp “Ruaj në galeri”.
-- Bucket privat në Supabase.
-- Hyrje për administratorin, URL të përkohshme për imazhet dhe fshirje nga galeria.
+1. Vizitori informohet qartë se faqja do të bëjë një fotografi me kamerën e përparme dhe do ta ngarkojë në galerinë private të administratorit.
+2. Vizitori zgjedh **Pranoj dhe vazhdo**.
+3. Shfletuesi kërkon lejen e kamerës. Nëse leja jepet, faqja bën automatikisht një fotografi të vetme; nuk shfaqet pamje live dhe nuk regjistrohet audio.
+4. Fotografia ngarkohet në bucket-in privat `private-selfies` në Supabase.
+5. Administratori mund ta shohë fotografinë në galerinë private pasi të hyjë me llogarinë e vet.
+
+Vizitori mund ta refuzojë lejen e kamerës. Nuk bëhet fotografim pa pëlqimin e shprehur dhe lejen e shfletuesit.
 
 ## Konfigurimi i Supabase
 
 1. Hap projektin Supabase të lidhur me këtë faqe.
-2. Te **Authentication → Users**, sigurohu që përdoruesi i administratorit ka këtë UUID:
-   \`5c015093-54ad-4352-b5df-940e51b8a81f\`.
-3. Në **SQL Editor**, ekzekuto përmbajtjen e skedarit \`supabase-setup.sql\`.
-4. Kontrollo te **Storage** që bucket-i \`private-selfies\` të jetë privat.
-5. Kontrollo \`config.js\`: duhet të përdorë Project URL dhe Publishable key, jo secret/service_role key.
+2. Te **Authentication → Users**, sigurohu që përdoruesi i administratorit ka UUID-në e konfiguruar te `config.js`.
+3. Në **SQL Editor**, ekzekuto përmbajtjen e skedarit `supabase-setup.sql`.
+4. Kontrollo te **Storage** që bucket-i `private-selfies` të jetë privat.
+5. `config.js` duhet të përmbajë vetëm Project URL, Publishable key dhe UUID-në e administratorit. Mos vendos kurrë secret/service_role key në kodin e shfletuesit.
 
-Skedari SQL krijon/azhurnon bucket-in dhe zëvendëson vetëm tri politikat me emrat e shënuar në të. Ai nuk fshin fotografi ose rreshta të tabelave.
+Skedari SQL krijon bucket-in privat dhe politikat për ngarkimin e vizitorëve në folderin e administratorit, si dhe leximin/fshirjen vetëm nga administratori i autentikuar.
 
 ## Publikimi në GitHub Pages
 
-Në GitHub hap **Settings → Pages** dhe zgjidh publikimin nga branch-i \`main\`, folder-i \`/ (root)\`. Pas publikimit, faqja hapet me HTTPS.
+Në GitHub hap **Settings → Pages** dhe zgjidh publikimin nga branch-i `main`, folder-i `/ (root)`. Kamera kërkon HTTPS, i cili ofrohet nga GitHub Pages.
 
-## Si përdoret
+## Siguria dhe privatësia
 
-Vizitori lexon njoftimin dhe pranon. Pastaj zgjedh kamerën, kontrollon pamjen, bën vetë fotografinë dhe vendos nëse do ta ngarkojë. Për të përdorur kamerën tjetër, zgjedh butonin përkatës dhe përsërit veprimet.
-
-Administratori hap \`gallery.html\`, hyn me email dhe fjalëkalim dhe sheh ose fshin fotografitë.
-
-## Shënime sigurie
-
-- Fotot ngarkohen vetëm pas veprimit të qartë të vizitorit.
-- Bucket-i është privat; galeria krijon signed URLs me afat 5 minuta.
-- Roli anonim ka vetëm të drejtë INSERT në folderin e administratorit dhe vetëm për bucket-in e caktuar. Kufiri i objektit është 5 MB dhe MIME type është JPEG.
-- Përpara përdorimit publik, vendos kontrolle shtesë kundër abuzimit dhe kufizime të trafikut në Supabase.
-- Mos publiko kurrë një Supabase secret/service_role key në GitHub ose në kodin e shfletuesit.
+- Kamera aktivizohet vetëm pas pëlqimit të shprehur dhe lejes së shfletuesit.
+- Bëhet vetëm një fotografi; nuk regjistrohet audio ose video.
+- Fotografia ngarkohet në bucket privat dhe galeria përdor URL të përkohshme të nënshkruara.
+- Publishable key është menduar për përdorim në shfletues; politikat RLS të Storage kufizojnë veprimet.
+- Mos publiko kurrë një Supabase secret/service_role key.
