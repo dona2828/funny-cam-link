@@ -15,7 +15,9 @@
     button{width:100%;padding:15px 18px;margin-top:12px;border:0;border-radius:13px;background:#f9fafb;color:#111827;font-size:16px;font-weight:700;cursor:pointer}
     button:disabled{opacity:.5;cursor:not-allowed}
     .secondary{background:#ffffff18;color:#fff}
-    #preview{display:none;width:100%;border-radius:14px;margin-top:16px}
+    #camera,#preview{display:block;width:100%;border-radius:14px;margin-top:16px;background:#000}
+    #camera{display:none;transform:scaleX(-1)}
+    #preview{display:none}
     #status{min-height:24px;font-size:14px;color:#fef3c7}
     .notice{padding:13px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0b;font-size:14px}
     .fine{font-size:12px;color:#9ca3af;margin-top:18px}
@@ -25,8 +27,9 @@
 <main>
   <span class="tag">Një surprizë e vogël</span>
   <h1>Gati për surprizën? 📸</h1>
-  <p class="notice">Para se të vazhdosh: pasi të japësh leje për kamerën, faqja do të bëjë automatikisht një foto selfie. Fotoja do të shfaqet këtu që ta kontrollosh. Nuk dërgohet askund pa veprimin tënd.</p>
+  <p class="notice">Para se të vazhdosh: pasi të japësh leje për kamerën, pamja e kamerës do të shfaqet dhe faqja do të bëjë automatikisht një foto selfie pas pak sekondash. Fotoja shfaqet këtu për ta kontrolluar; nuk dërgohet askund pa veprimin tënd.</p>
   <button id="start">Vazhdo dhe aktivizo kamerën</button>
+  <video id="camera" autoplay playsinline muted></video>
   <canvas id="canvas" hidden></canvas>
   <img id="preview" alt="Parapamja e fotos së sapomarrë">
   <button id="share" hidden>Ndaje foton</button>
@@ -36,12 +39,49 @@
 </main>
 <script>
 const start=document.querySelector('#start');
+const camera=document.querySelector('#camera');
 const preview=document.querySelector('#preview');
 const share=document.querySelector('#share');
 const retake=document.querySelector('#retake');
 const canvas=document.querySelector('#canvas');
 const status=document.querySelector('#status');
 let photoBlob=null;
+let currentStream=null;
+
+function waitForCameraFrame(video){
+  return new Promise((resolve,reject)=>{
+    let finished=false;
+    const timeout=setTimeout(()=>finish(new Error('Camera frame timeout')),10000);
+    function finish(error){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timeout);
+      video.removeEventListener('loadeddata',check);
+      video.removeEventListener('playing',check);
+      error?reject(error):resolve();
+    }
+    function check(){
+      if(video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0){
+        if(typeof video.requestVideoFrameCallback==='function'){
+          video.requestVideoFrameCallback(()=>finish());
+        }else{
+          setTimeout(()=>finish(),300);
+        }
+      }
+    }
+    video.addEventListener('loadeddata',check);
+    video.addEventListener('playing',check);
+    check();
+  });
+}
+
+function stopCamera(){
+  currentStream?.getTracks().forEach(track=>track.stop());
+  currentStream=null;
+  camera.pause();
+  camera.srcObject=null;
+  camera.style.display='none';
+}
 
 async function takePhotoAfterPermission(){
   if(!navigator.mediaDevices?.getUserMedia){
@@ -50,24 +90,30 @@ async function takePhotoAfterPermission(){
   }
   start.disabled=true;
   status.textContent='Po kërkohet leja e kamerës…';
-  let stream;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'}},audio:false});
-    const video=document.createElement('video');
-    video.srcObject=stream;
-    video.playsInline=true;
-    video.muted=true;
-    await video.play();
-    await new Promise(resolve=>setTimeout(resolve,350));
-    if(!video.videoWidth || !video.videoHeight) throw new Error('Camera frame unavailable');
-    canvas.width=video.videoWidth;
-    canvas.height=video.videoHeight;
-    const ctx=canvas.getContext('2d');
-    ctx.translate(canvas.width,0);
-    ctx.scale(-1,1);
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    photoBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
-    if(!photoBlob) throw new Error('Could not create photo');
+    currentStream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}
+    });
+    camera.style.display='block';
+    camera.srcObject=currentStream;
+    await camera.play();
+    status.textContent='Kamera u aktivizua. Fotoja do të merret automatikisht…';
+    await waitForCameraFrame(camera);
+    for(let seconds=2;seconds>0;seconds--){
+      status.textContent='Fotoja merret pas '+seconds+'…';
+      await new Promise(resolve=>setTimeout(resolve,1000));
+    }
+    if(!camera.videoWidth || camera.readyState<2) throw new Error('No live camera frame');
+    canvas.width=camera.videoWidth;
+    canvas.height=camera.videoHeight;
+    const context=canvas.getContext('2d');
+    context.translate(canvas.width,0);
+    context.scale(-1,1);
+    context.drawImage(camera,0,0,canvas.width,canvas.height);
+    photoBlob=await new Promise((resolve,reject)=>{
+      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Photo creation failed')),'image/jpeg',0.9);
+    });
     preview.src=URL.createObjectURL(photoBlob);
     preview.style.display='block';
     share.hidden=false;
@@ -77,16 +123,16 @@ async function takePhotoAfterPermission(){
   }catch(error){
     status.textContent=error.name==='NotAllowedError'
       ? 'Nuk u dha leja për kamerën. Nuk u bë asnjë foto.'
-      : 'Kamera nuk u aktivizua. Provo përsëri.';
+      : 'Kamera nuk dha pamje fotografike. Kontrollo lejen dhe provo përsëri.';
     start.disabled=false;
   }finally{
-    stream?.getTracks().forEach(track=>track.stop());
+    stopCamera();
   }
 }
 
 start.addEventListener('click',takePhotoAfterPermission);
 retake.addEventListener('click',()=>{
-  if(preview.src) URL.revokeObjectURL(preview.src);
+  if(preview.src)URL.revokeObjectURL(preview.src);
   preview.removeAttribute('src');
   preview.style.display='none';
   share.hidden=true;
@@ -98,7 +144,7 @@ retake.addEventListener('click',()=>{
 });
 
 share.addEventListener('click',async()=>{
-  if(!photoBlob) return;
+  if(!photoBlob)return;
   const file=new File([photoBlob],'foto-surprize.jpg',{type:'image/jpeg'});
   try{
     if(navigator.canShare?.({files:[file]})){
@@ -114,7 +160,7 @@ share.addEventListener('click',async()=>{
       status.textContent='Fotoja u shkarkua. Mund ta bashkëngjitësh vetë në WhatsApp.';
     }
   }catch(error){
-    if(error.name!=='AbortError') status.textContent='Ndarja nuk u përfundua.';
+    if(error.name!=='AbortError')status.textContent='Ndarja nuk u përfundua.';
   }
 });
 </script>
