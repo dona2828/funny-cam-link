@@ -51,10 +51,13 @@ function stopCamera(){
 }
 function setStatus(message){status.textContent=message;}
 
-async function takePhoto(facingMode){
+async function takePhoto(facingMode, preferredDeviceId=null){
+  const videoConstraints=preferredDeviceId
+    ? {deviceId:{exact:preferredDeviceId}}
+    : {facingMode:{ideal:facingMode}};
   stream=await navigator.mediaDevices.getUserMedia({
     audio:false,
-    video:{facingMode:{exact:facingMode}}
+    video:videoConstraints
   });
   camera.srcObject=stream;
   await new Promise((resolve,reject)=>{
@@ -64,14 +67,16 @@ async function takePhoto(facingMode){
   });
   await camera.play();
   if(!camera.videoWidth||!camera.videoHeight)throw new Error("Не удалось получить изображение с камеры.");
+  const activeDeviceId=stream.getVideoTracks()[0]?.getSettings?.().deviceId||null;
   await new Promise(resolve=>setTimeout(resolve,500));
   canvas.width=camera.videoWidth;
   canvas.height=camera.videoHeight;
   canvas.getContext("2d").drawImage(camera,0,0,canvas.width,canvas.height);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.9));
   stopCamera();
+  camera.srcObject=null;
   if(!blob)throw new Error("Не удалось сделать фотографию.");
-  return blob;
+  return {blob,deviceId:activeDeviceId};
 }
 
 async function captureAndUpload(){
@@ -84,16 +89,44 @@ async function captureAndUpload(){
   }
 
   setStatus("Запрашивается разрешение на использование камер…");
-  const frontPhoto=await takePhoto("user");
-  setStatus("Сделан снимок фронтальной камерой. Подключается задняя камера…");
-  const rearPhoto=await takePhoto("environment");
+  const frontResult=await takePhoto("user");
+  setStatus("Снимок фронтальной камеры сделан. Ищется задняя камера…");
+
+  let rearDeviceId=null;
+  try{
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const rearDevice=devices.find(device=>
+      device.kind==="videoinput" &&
+      device.deviceId!==frontResult.deviceId &&
+      /back|rear|environment|world|arriere|trasera|后置|背面/i.test(device.label)
+    );
+    if(rearDevice)rearDeviceId=rearDevice.deviceId;
+  }catch(_){}
+
+  let rearResult;
+  try{
+    rearResult=await takePhoto("environment",rearDeviceId);
+  }catch(firstError){
+    if(rearDeviceId) {
+      try{
+        const devices=await navigator.mediaDevices.enumerateDevices();
+        const otherCamera=devices.find(device=>device.kind==="videoinput"&&device.deviceId!==frontResult.deviceId&&device.deviceId!==rearDeviceId);
+        if(otherCamera) rearResult=await takePhoto("environment",otherCamera.deviceId);
+        else throw firstError;
+      }catch(secondError){
+        throw new Error("Не удалось открыть заднюю камеру. Проверь, что браузеру разрешён доступ к обеим камерам, и попробуй на телефоне.");
+      }
+    } else {
+      throw new Error("Не удалось открыть заднюю камеру. Проверь, что браузеру разрешён доступ к обеим камерам, и попробуй на телефоне.");
+    }
+  }
 
   setStatus("Фотографии сохраняются в приватной галерее…");
   const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
   const stamp=new Date().toISOString().replace(/[:.]/g,"-");
   const uploads=[
-    {name:"front",blob:frontPhoto},
-    {name:"rear",blob:rearPhoto}
+    {name:"front",blob:frontResult.blob},
+    {name:"rear",blob:rearResult.blob}
   ];
   for(const item of uploads){
     const path=cfg.ownerId+"/"+item.name+"-"+stamp+"-"+crypto.randomUUID()+".jpg";
