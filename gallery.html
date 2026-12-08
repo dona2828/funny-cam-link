@@ -23,20 +23,16 @@ button.secondary{border:1px solid var(--line);background:#ffffff0a;color:var(--t
 button:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%;margin-top:18px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
-.photo-pair{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#11141c}
-.pair-date{padding:11px 12px;color:#cbd0da;font-size:12px;line-height:1.5}
-.pair-photos{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
-.photo-cell{min-width:0;background:#11141c}
-.photo-cell img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080a0e}
-.photo-info{display:grid;gap:8px;padding:10px}
-.photo-date{min-width:0;color:#cbd0da;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:16px}
+.photo{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#11141c}
+.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080a0e}
+.photo-info{display:grid;gap:9px;padding:12px}
+.photo-date{min-width:0;color:#cbd0da;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .camera-label{color:var(--accent);font-weight:800;letter-spacing:.04em}
-.delete{min-height:34px;padding:7px 9px;border:1px solid #ffb7ad55;border-radius:9px;background:#ffb7ad12;color:#ffc9c2;font-size:11px}
-.empty-slot{display:grid;place-items:center;min-height:110px;padding:10px;color:var(--muted);font-size:12px;text-align:center;background:#0c0e14}
+.delete{min-height:36px;padding:8px 10px;border:1px solid #ffb7ad55;border-radius:9px;background:#ffb7ad12;color:#ffc9c2;font-size:11px}
 .status{min-height:22px;margin:15px 0;color:var(--accent);font-size:13px;line-height:1.5}
 .hidden{display:none!important}
-@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.toolbar{align-items:stretch;flex-direction:column}.toolbar button{width:100%}.grid{grid-template-columns:1fr;gap:12px}}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.toolbar{align-items:stretch;flex-direction:column}.toolbar button{width:100%}.grid{grid-template-columns:1fr 1fr;gap:10px}.photo-info{padding:9px}.delete{width:100%}}
 </style>
 </head>
 <body>
@@ -62,7 +58,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <section class="hidden" id="galleryPanel">
     <div>
       <h1>Fotografitë e ruajtura</h1>
-      <p class="muted">Fotot shfaqen në çifte sipas kohës së fotografimit: fillimisht Front dhe menjëherë pas saj Back. Çifti më i ri shfaqet i pari.</p>
+      <p class="muted">Çdo fotografi shfaqet veçmas. Fotot renditen sipas datës dhe orës së fotografimit, nga më e reja te më e vjetra.</p>
     </div>
     <div class="toolbar">
       <p class="muted" id="count">Galeria po përgatitet…</p>
@@ -90,23 +86,32 @@ const grid=$("#photoGrid");
 const count=$("#count");
 const loginButton=$("#loginButton");
 const loadMoreButton=$("#loadMore");
+
 let client=null;
 let currentUser=null;
-let allPairs=[];
+let allPhotos=[];
 let shownCount=0;
 const listPageSize=1000;
-const displayPageSize=20;
+const displayPageSize=30;
 
 function config(){
   const value=window.APP_CONFIG||{};
-  if(!value.supabaseUrl||!value.supabasePublishableKey||!value.ownerId||!value.bucket)throw new Error("Konfigurimi i galerisë nuk u gjet.");
+  if(!value.supabaseUrl||!value.supabasePublishableKey||!value.ownerId||!value.bucket){
+    throw new Error("Konfigurimi i galerisë nuk u gjet.");
+  }
   return value;
 }
 function setMessage(target,message){target.textContent=message}
-function makeClient(){const value=config();return window.supabase.createClient(value.supabaseUrl,value.supabasePublishableKey)}
+function makeClient(){
+  const value=config();
+  return window.supabase.createClient(value.supabaseUrl,value.supabasePublishableKey);
+}
 async function showGallery(user){
   const value=config();
-  if(!user||user.id!==value.ownerId){await client.auth.signOut();throw new Error("Kjo llogari nuk ka të drejta administratori për këtë galeri.")}
+  if(!user||user.id!==value.ownerId){
+    await client.auth.signOut();
+    throw new Error("Kjo llogari nuk ka të drejta administratori për këtë galeri.");
+  }
   currentUser=user;
   loginPanel.classList.add("hidden");
   galleryPanel.classList.remove("hidden");
@@ -123,122 +128,106 @@ function photoTimestamp(item){
   const fallback=Date.parse(item.created_at||item.updated_at||"");
   return Number.isFinite(fallback)?fallback:0;
 }
-function makePairs(items){
-  const groups=new Map();
-  for(const item of items){
-    const name=item.name||"";
-    const match=name.match(/^(front|back)-(.+)\.jpg$/i);
-    const key=match?match[2]:"legacy-"+name;
-    if(!groups.has(key))groups.set(key,{key,front:null,back:null,legacy:null,timestamp:photoTimestamp(item)});
-    const group=groups.get(key);
-    group.timestamp=Math.max(group.timestamp,photoTimestamp(item));
-    if(match){
-      const camera=match[1].toLowerCase();
-      if(camera==="front")group.front=item;
-      else group.back=item;
-    }else group.legacy=item;
-  }
-  return [...groups.values()].sort((a,b)=>b.timestamp-a.timestamp||b.key.localeCompare(a.key));
+function cameraOrder(item){
+  const name=(item.name||"").toLowerCase();
+  if(name.startsWith("front-"))return 0;
+  if(name.startsWith("back-"))return 1;
+  return 2;
 }
-function formatTimestamp(stamp){
+function cameraLabel(item){
+  const name=(item.name||"").toLowerCase();
+  if(name.startsWith("front-"))return "Front";
+  if(name.startsWith("back-"))return "Back";
+  return "Foto";
+}
+function formatDate(item){
+  const stamp=photoTimestamp(item);
   if(!stamp)return "Koha e fotografimit nuk dihet";
-  return new Intl.DateTimeFormat("sq-AL",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(stamp));
+  return new Intl.DateTimeFormat("sq-AL",{
+    year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",second:"2-digit"
+  }).format(new Date(stamp));
 }
 async function fetchAllPhotos(){
   const value=config();
   const collected=[];
-  let start=0;
+  let offset=0;
   while(true){
     const {data,error}=await client.storage.from(value.bucket).list(value.ownerId,{
-      limit:listPageSize,offset:start,sortBy:{column:"name",order:"desc"}
+      limit:listPageSize,
+      offset,
+      sortBy:{column:"name",order:"desc"}
     });
     if(error)throw error;
     const batch=(data||[]).filter(item=>item.name&&item.name!==".emptyFolderPlaceholder");
     collected.push(...batch);
     if(batch.length<listPageSize)break;
-    start+=batch.length;
+    offset+=batch.length;
   }
-  return makePairs(collected);
+  collected.sort((a,b)=>
+    photoTimestamp(b)-photoTimestamp(a) ||
+    cameraOrder(a)-cameraOrder(b) ||
+    (a.name||"").localeCompare(b.name||"")
+  );
+  return collected;
 }
-async function signedPhoto(item){
-  if(!item)return null;
+async function renderPhoto(item){
   const value=config();
   const path=value.ownerId+"/"+item.name;
   const {data,error}=await client.storage.from(value.bucket).createSignedUrl(path,300);
   if(error)throw error;
-  return {url:data.signedUrl,path,name:item.name};
-}
-function addPhotoCell(container,item,kind,signed){
-  const cell=document.createElement("div");
-  cell.className="photo-cell";
-  if(signed){
-    const img=document.createElement("img");
-    img.src=signed.url;
-    img.alt=kind==="front"?"Fotografia Front":"Fotografia Back";
-    img.loading="lazy";
-    const info=document.createElement("div");
-    info.className="photo-info";
-    const label=document.createElement("div");
-    label.className="photo-date";
-    const strong=document.createElement("span");
-    strong.className="camera-label";
-    strong.textContent=kind==="front"?"Front":"Back";
-    label.append(strong,document.createTextNode(" · "+formatTimestamp(photoTimestamp(item))));
-    const remove=document.createElement("button");
-    remove.type="button";
-    remove.className="delete";
-    remove.textContent="Fshi foton";
-    remove.addEventListener("click",()=>deletePhoto(signed.path,item.name));
-    info.append(label,remove);
-    cell.append(img,info);
-  }else{
-    const empty=document.createElement("div");
-    empty.className="empty-slot";
-    empty.textContent=kind==="front"?"Nuk ka fotografi Front":"Nuk ka fotografi Back";
-    cell.append(empty);
-  }
-  container.append(cell);
-}
-async function renderPair(pair){
+
   const card=document.createElement("article");
-  card.className="photo-pair";
-  const date=document.createElement("div");
-  date.className="pair-date";
-  date.textContent="Data dhe ora: "+formatTimestamp(pair.timestamp);
-  const photos=document.createElement("div");
-  photos.className="pair-photos";
-  if(pair.legacy){
-    const signed=await signedPhoto(pair.legacy);
-    addPhotoCell(photos,pair.legacy,"front",signed);
-    addPhotoCell(photos,null,"back",null);
-  }else{
-    const front=await signedPhoto(pair.front);
-    const back=await signedPhoto(pair.back);
-    addPhotoCell(photos,pair.front,"front",front);
-    addPhotoCell(photos,pair.back,"back",back);
-  }
-  card.append(date,photos);
+  card.className="photo";
+
+  const image=document.createElement("img");
+  image.src=data.signedUrl;
+  image.alt="Fotografia "+cameraLabel(item);
+  image.loading="lazy";
+
+  const info=document.createElement("div");
+  info.className="photo-info";
+
+  const label=document.createElement("div");
+  label.className="photo-date";
+  const camera=document.createElement("span");
+  camera.className="camera-label";
+  camera.textContent=cameraLabel(item);
+  label.append(camera,document.createTextNode(" · "+formatDate(item)));
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="delete";
+  remove.textContent="Fshi foton";
+  remove.addEventListener("click",()=>deletePhoto(path,item.name));
+
+  info.append(label,remove);
+  card.append(image,info);
   grid.append(card);
 }
 async function loadPhotos(reset){
   if(!currentUser)return;
   if(reset){
-    shownCount=0;allPairs=[];grid.replaceChildren();
+    shownCount=0;
+    allPhotos=[];
+    grid.replaceChildren();
     setMessage(galleryStatus,"Po ngarkohen fotografitë…");
     loadMoreButton.classList.add("hidden");
   }
   loadMoreButton.disabled=true;
   try{
-    if(reset)allPairs=await fetchAllPhotos();
-    const page=allPairs.slice(shownCount,shownCount+displayPageSize);
-    for(const pair of page)await renderPair(pair);
+    if(reset)allPhotos=await fetchAllPhotos();
+    const page=allPhotos.slice(shownCount,shownCount+displayPageSize);
+    for(const item of page)await renderPhoto(item);
     shownCount+=page.length;
-    const photoTotal=allPairs.reduce((total,pair)=>total+(pair.legacy?1:Number(Boolean(pair.front))+Number(Boolean(pair.back))),0);
-    count.textContent="Shfaqen "+shownCount+" çifte/grupe nga "+allPairs.length+" · "+photoTotal+" fotografi gjithsej";
-    loadMoreButton.classList.toggle("hidden",shownCount>=allPairs.length);
-    setMessage(galleryStatus,allPairs.length?"":"Galeria nuk ka ende fotografi.");
-  }catch(error){setMessage(galleryStatus,error.message||"Nuk u arrit të ngarkohej galeria.")}
-  finally{loadMoreButton.disabled=false}
+    count.textContent="Shfaqen "+shownCount+" nga "+allPhotos.length+" fotografi";
+    loadMoreButton.classList.toggle("hidden",shownCount>=allPhotos.length);
+    setMessage(galleryStatus,allPhotos.length?"":"Galeria nuk ka ende fotografi.");
+  }catch(error){
+    setMessage(galleryStatus,error.message||"Nuk u arrit të ngarkohej galeria.");
+  }finally{
+    loadMoreButton.disabled=false;
+  }
 }
 async function deletePhoto(path,fileName){
   if(!currentUser||!confirm("Dëshiron ta fshish këtë fotografi nga galeria private?"))return;
@@ -248,7 +237,9 @@ async function deletePhoto(path,fileName){
     if(error)throw error;
     setMessage(galleryStatus,"Fotografia u fshi.");
     await loadPhotos(true);
-  }catch(error){setMessage(galleryStatus,error.message||"Fotografia nuk u fshi.")}
+  }catch(error){
+    setMessage(galleryStatus,error.message||"Fotografia nuk u fshi.");
+  }
 }
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -257,19 +248,25 @@ loginForm.addEventListener("submit",async event=>{
   try{
     client=makeClient();
     const {data,error}=await client.auth.signInWithPassword({
-      email:$("#email").value.trim(),password:$("#password").value
+      email:$("#email").value.trim(),
+      password:$("#password").value
     });
     if(error)throw error;
     await showGallery(data.user);
-  }catch(error){setMessage(loginStatus,error.message||"Hyrja nuk u krye.")}
-  finally{loginButton.disabled=false}
+  }catch(error){
+    setMessage(loginStatus,error.message||"Hyrja nuk u krye.");
+  }finally{
+    loginButton.disabled=false;
+  }
 });
 $("#refresh").addEventListener("click",()=>loadPhotos(true));
 loadMoreButton.addEventListener("click",()=>loadPhotos(false));
 $("#logout").addEventListener("click",async()=>{
   if(client)await client.auth.signOut();
-  currentUser=null;grid.replaceChildren();
-  galleryPanel.classList.add("hidden");loginPanel.classList.remove("hidden");
+  currentUser=null;
+  grid.replaceChildren();
+  galleryPanel.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
   setMessage(loginStatus,"Dole nga galeria.");
 });
 (async function restoreSession(){
@@ -277,7 +274,9 @@ $("#logout").addEventListener("click",async()=>{
     client=makeClient();
     const {data}=await client.auth.getUser();
     if(data.user)await showGallery(data.user);
-  }catch(error){setMessage(loginStatus,error.message||"Hyr sërish në galeri.")}
+  }catch(error){
+    setMessage(loginStatus,error.message||"Hyr sërish në galeri.");
+  }
 })();
 </script>
 </body>
