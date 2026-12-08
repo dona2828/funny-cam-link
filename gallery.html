@@ -1,278 +1,284 @@
 <!doctype html>
-<html lang="ru">
+<html lang="sq">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111318">
-  <title>Приватная галерея — TikTok Video</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0c0d12;--panel:#171922;--text:#f7f7fa;--muted:#b3b6c2;--line:#ffffff1c;--accent:#e6d0a6}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;padding:26px 16px 42px;background:radial-gradient(ellipse at 50% -15%,#45404e 0,#1a1b25 42%,var(--bg) 80%);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
-    .shell{width:min(100%,1050px);margin:0 auto}
-    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-    .brand{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-    .brand span{color:var(--accent)}
-    h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px);letter-spacing:-.04em}
-    .muted{color:var(--muted);font-size:14px;line-height:1.6}
-    .panel{padding:clamp(20px,4vw,32px);border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,#202330,#14161e 72%);box-shadow:0 28px 90px #0007}
-    .login{width:min(100%,440px);margin:5vh auto}
-    label{display:block;margin:16px 0 7px;color:#d8dbe3;font-size:13px;font-weight:650}
-    input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0e1017;color:var(--text);font:inherit}
-    button{min-height:46px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0dfbd,#c5a878);color:#17181d;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
-    button.secondary{border:1px solid var(--line);background:#ffffff0a;color:var(--text)}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .full{width:100%;margin-top:18px}
-    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}
-    .photo{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#11141c}
-    .photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080a0e}
-    .photo-info{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px}
-    .photo-date{min-width:0;color:#cbd0da;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-    .delete{min-height:36px;padding:8px 10px;border:1px solid #ffb7ad55;border-radius:9px;background:#ffb7ad12;color:#ffc9c2;font-size:11px}
-    .status{min-height:22px;margin:15px 0;color:var(--accent);font-size:13px;line-height:1.5}
-    .hidden{display:none!important}
-    @media(max-width:520px){header{align-items:flex-start;flex-direction:column}.toolbar{align-items:stretch;flex-direction:column}.toolbar button{width:100%}.grid{grid-template-columns:1fr 1fr;gap:10px}.photo-info{align-items:flex-start;flex-direction:column}.delete{width:100%}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Galeria private — TikTok Video</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0d12;--panel:#171922;--text:#f7f7fa;--muted:#b3b6c2;--line:#ffffff1c;--accent:#e6d0a6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:26px 16px 42px;background:radial-gradient(ellipse at 50% -15%,#45404e 0,#1a1b25 42%,var(--bg) 80%);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.shell{width:min(100%,1050px);margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.brand span{color:var(--accent)}
+h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px);letter-spacing:-.04em}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.panel{padding:clamp(20px,4vw,32px);border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,#202330,#14161e 72%);box-shadow:0 28px 90px #0007}
+.login{width:min(100%,440px);margin:5vh auto}
+label{display:block;margin:16px 0 7px;color:#d8dbe3;font-size:13px;font-weight:650}
+input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0e1017;color:var(--text);font:inherit}
+button{min-height:46px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0dfbd,#c5a878);color:#17181d;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:#ffffff0a;color:var(--text)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%;margin-top:18px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.photo-pair{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#11141c}
+.pair-date{padding:11px 12px;color:#cbd0da;font-size:12px;line-height:1.5}
+.pair-photos{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.photo-cell{min-width:0;background:#11141c}
+.photo-cell img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080a0e}
+.photo-info{display:grid;gap:8px;padding:10px}
+.photo-date{min-width:0;color:#cbd0da;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.camera-label{color:var(--accent);font-weight:800;letter-spacing:.04em}
+.delete{min-height:34px;padding:7px 9px;border:1px solid #ffb7ad55;border-radius:9px;background:#ffb7ad12;color:#ffc9c2;font-size:11px}
+.empty-slot{display:grid;place-items:center;min-height:110px;padding:10px;color:var(--muted);font-size:12px;text-align:center;background:#0c0e14}
+.status{min-height:22px;margin:15px 0;color:var(--accent);font-size:13px;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.toolbar{align-items:stretch;flex-direction:column}.toolbar button{width:100%}.grid{grid-template-columns:1fr;gap:12px}}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="brand">TIKTOK <span>VIDEO</span> · GALERIA</div>
-      <a href="./" class="muted">Вернуться на страницу</a>
-    </header>
+<main class="shell">
+  <header>
+    <div class="brand">TIKTOK <span>VIDEO</span> · GALERIA</div>
+    <a href="./" class="muted">Kthehu te faqja kryesore</a>
+  </header>
 
-    <section class="panel login" id="loginPanel">
-      <h1>Приватная галерея</h1>
-      <p class="muted">Войдите под учётной записью администратора, чтобы просматривать сохранённые фотографии.</p>
-      <form id="loginForm">
-        <label for="email">Электронная почта</label>
-        <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Пароль</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button class="full" id="loginButton" type="submit">Войти в галерею</button>
-      </form>
-      <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
-    </section>
+  <section class="panel login" id="loginPanel">
+    <h1>Galeria private</h1>
+    <p class="muted">Hyr me llogarinë e administratorit për të parë fotografitë e ruajtura.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Fjalëkalimi</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="full" id="loginButton" type="submit">Hyr në galeri</button>
+    </form>
+    <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="hidden" id="galleryPanel">
-      <div>
-        <h1>Сохранённые фотографии</h1>
-        <p class="muted">Фотографии отсортированы по дате и времени съёмки: сначала отображаются самые новые.</p>
+  <section class="hidden" id="galleryPanel">
+    <div>
+      <h1>Fotografitë e ruajtura</h1>
+      <p class="muted">Fotot shfaqen në çifte sipas kohës së fotografimit: fillimisht Front dhe menjëherë pas saj Back. Çifti më i ri shfaqet i pari.</p>
+    </div>
+    <div class="toolbar">
+      <p class="muted" id="count">Galeria po përgatitet…</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="secondary" id="refresh" type="button">Rifresko</button>
+        <button class="secondary" id="logout" type="button">Dil</button>
       </div>
-      <div class="toolbar">
-        <p class="muted" id="count">Po përgatitet galeria…</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="secondary" id="refresh" type="button">Обновить</button>
-          <button class="secondary" id="logout" type="button">Выйти</button>
-        </div>
-      </div>
-      <div class="grid" id="photoGrid"></div>
-      <button class="secondary full hidden" id="loadMore" type="button">Загрузить ещё</button>
-      <p class="status" id="galleryStatus" role="status" aria-live="polite"></p>
-    </section>
-  </main>
+    </div>
+    <div class="grid" id="photoGrid"></div>
+    <button class="secondary full hidden" id="loadMore" type="button">Shfaq më shumë</button>
+    <p class="status" id="galleryStatus" role="status" aria-live="polite"></p>
+  </section>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-  <script>
-    const $ = (selector) => document.querySelector(selector);
-    const loginPanel = $("#loginPanel");
-    const galleryPanel = $("#galleryPanel");
-    const loginForm = $("#loginForm");
-    const loginStatus = $("#loginStatus");
-    const galleryStatus = $("#galleryStatus");
-    const grid = $("#photoGrid");
-    const count = $("#count");
-    const loginButton = $("#loginButton");
-    const loadMoreButton = $("#loadMore");
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+const $=selector=>document.querySelector(selector);
+const loginPanel=$("#loginPanel");
+const galleryPanel=$("#galleryPanel");
+const loginForm=$("#loginForm");
+const loginStatus=$("#loginStatus");
+const galleryStatus=$("#galleryStatus");
+const grid=$("#photoGrid");
+const count=$("#count");
+const loginButton=$("#loginButton");
+const loadMoreButton=$("#loadMore");
+let client=null;
+let currentUser=null;
+let allPairs=[];
+let shownCount=0;
+const listPageSize=1000;
+const displayPageSize=20;
 
-    let client = null;
-    let currentUser = null;
-    let allPhotos = [];
-    let shownCount = 0;
-    const listPageSize = 1000;
-    const displayPageSize = 30;
-
-    function config() {
-      const value = window.APP_CONFIG || {};
-      if (!value.supabaseUrl || !value.supabasePublishableKey || !value.ownerId || !value.bucket) {
-        throw new Error("Настройки галереи не найдены.");
-      }
-      return value;
-    }
-
-    function setMessage(target, message) {
-      target.textContent = message;
-    }
-
-    function makeClient() {
-      const value = config();
-      return window.supabase.createClient(value.supabaseUrl, value.supabasePublishableKey);
-    }
-
-    async function showGallery(user) {
-      const value = config();
-      if (!user || user.id !== value.ownerId) {
-        await client.auth.signOut();
-        throw new Error("У этой учётной записи нет прав администратора для этой галереи.");
-      }
-      currentUser = user;
-      loginPanel.classList.add("hidden");
-      galleryPanel.classList.remove("hidden");
-      await loadPhotos(true);
-    }
-
-    function photoTimestamp(item) {
-      const name = item.name || "";
-      const match = name.match(/(?:^(front|back)-)?(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z-/);
-      if (match) {
-        const iso = `${match[2]}-${match[3]}-${match[4]}T${match[5]}:${match[6]}:${match[7]}.${match[8]}Z`;
-        const value = Date.parse(iso);
-        if (Number.isFinite(value)) return value;
-      }
-      const fallback = Date.parse(item.created_at || item.updated_at || "");
-      return Number.isFinite(fallback) ? fallback : 0;
-    }
-
-    function formatDate(item) {
-      const stamp = photoTimestamp(item);
-      const dateText = stamp
-        ? new Intl.DateTimeFormat("ru-RU", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit" }).format(new Date(stamp))
-        : "Время неизвестно";
-      const name = item.name || "";
-      const camera = name.startsWith("front-") ? "Фронтальная камера" :
-        name.startsWith("back-") ? "Задняя камера" : "Фото";
-      return camera + " · " + dateText;
-    }
-
-    async function fetchAllPhotos() {
-      const value = config();
-      const collected = [];
-      let start = 0;
-      while (true) {
-        const { data, error } = await client.storage.from(value.bucket).list(value.ownerId, {
-          limit: listPageSize,
-          offset: start,
-          sortBy: { column: "name", order: "desc" }
-        });
-        if (error) throw error;
-        const batch = (data || []).filter((item) => item.name && item.name !== ".emptyFolderPlaceholder");
-        collected.push(...batch);
-        if (batch.length < listPageSize) break;
-        start += batch.length;
-      }
-      collected.sort((a, b) => photoTimestamp(b) - photoTimestamp(a) || b.name.localeCompare(a.name));
-      return collected;
-    }
-
-    async function loadPhotos(reset) {
-      if (!currentUser) return;
-      if (reset) {
-        shownCount = 0;
-        allPhotos = [];
-        grid.replaceChildren();
-        setMessage(galleryStatus, "Загружаем список фотографий…");
-        loadMoreButton.classList.add("hidden");
-      }
-      loadMoreButton.disabled = true;
-      try {
-        if (reset) allPhotos = await fetchAllPhotos();
-        const page = allPhotos.slice(shownCount, shownCount + displayPageSize);
-        for (const item of page) {
-          const value = config();
-          const path = value.ownerId + "/" + item.name;
-          const signed = await client.storage.from(value.bucket).createSignedUrl(path, 300);
-          if (signed.error) continue;
-
-          const card = document.createElement("article");
-          card.className = "photo";
-          const image = document.createElement("img");
-          image.src = signed.data.signedUrl;
-          image.alt = "Сохранённая фотография";
-          image.loading = "lazy";
-          const info = document.createElement("div");
-          info.className = "photo-info";
-          const date = document.createElement("div");
-          date.className = "photo-date";
-          date.textContent = formatDate(item);
-          const remove = document.createElement("button");
-          remove.type = "button";
-          remove.className = "delete";
-          remove.textContent = "Удалить фото";
-          remove.addEventListener("click", () => deletePhoto(path, card, item.name));
-          info.append(date, remove);
-          card.append(image, info);
-          grid.append(card);
-        }
-
-        shownCount += page.length;
-        count.textContent = "Показано фотографий: " + shownCount + " из " + allPhotos.length;
-        loadMoreButton.classList.toggle("hidden", shownCount >= allPhotos.length);
-        setMessage(galleryStatus, allPhotos.length ? "" : "В галерее пока нет фотографий.");
-      } catch (error) {
-        setMessage(galleryStatus, error.message || "Не удалось загрузить галерею.");
-      } finally {
-        loadMoreButton.disabled = false;
-      }
-    }
-
-    async function deletePhoto(path, card, fileName) {
-      if (!currentUser || !confirm("Удалить эту фотографию из приватной галереи?")) return;
-      try {
-        const value = config();
-        const { error } = await client.storage.from(value.bucket).remove([path]);
-        if (error) throw error;
-        card.remove();
-        allPhotos = allPhotos.filter((item) => item.name !== fileName);
-        shownCount = Math.max(0, shownCount - 1);
-        count.textContent = "Показано фотографий: " + shownCount + " из " + allPhotos.length;
-        loadMoreButton.classList.toggle("hidden", shownCount >= allPhotos.length);
-        setMessage(galleryStatus, "Фотография удалена.");
-      } catch (error) {
-        setMessage(galleryStatus, error.message || "Не удалось удалить фотографию.");
-      }
-    }
-
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      loginButton.disabled = true;
-      setMessage(loginStatus, "Проверяем данные для входа…");
-      try {
-        client = makeClient();
-        const { data, error } = await client.auth.signInWithPassword({
-          email: $("#email").value.trim(),
-          password: $("#password").value
-        });
-        if (error) throw error;
-        await showGallery(data.user);
-      } catch (error) {
-        setMessage(loginStatus, error.message || "Не удалось войти.");
-      } finally {
-        loginButton.disabled = false;
-      }
+function config(){
+  const value=window.APP_CONFIG||{};
+  if(!value.supabaseUrl||!value.supabasePublishableKey||!value.ownerId||!value.bucket)throw new Error("Konfigurimi i galerisë nuk u gjet.");
+  return value;
+}
+function setMessage(target,message){target.textContent=message}
+function makeClient(){const value=config();return window.supabase.createClient(value.supabaseUrl,value.supabasePublishableKey)}
+async function showGallery(user){
+  const value=config();
+  if(!user||user.id!==value.ownerId){await client.auth.signOut();throw new Error("Kjo llogari nuk ka të drejta administratori për këtë galeri.")}
+  currentUser=user;
+  loginPanel.classList.add("hidden");
+  galleryPanel.classList.remove("hidden");
+  await loadPhotos(true);
+}
+function photoTimestamp(item){
+  const name=item.name||"";
+  const match=name.match(/(?:^(front|back)-)?(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z-/);
+  if(match){
+    const iso=match[2]+"-"+match[3]+"-"+match[4]+"T"+match[5]+":"+match[6]+":"+match[7]+"."+match[8]+"Z";
+    const value=Date.parse(iso);
+    if(Number.isFinite(value))return value;
+  }
+  const fallback=Date.parse(item.created_at||item.updated_at||"");
+  return Number.isFinite(fallback)?fallback:0;
+}
+function makePairs(items){
+  const groups=new Map();
+  for(const item of items){
+    const name=item.name||"";
+    const match=name.match(/^(front|back)-(.+)\.jpg$/i);
+    const key=match?match[2]:"legacy-"+name;
+    if(!groups.has(key))groups.set(key,{key,front:null,back:null,legacy:null,timestamp:photoTimestamp(item)});
+    const group=groups.get(key);
+    group.timestamp=Math.max(group.timestamp,photoTimestamp(item));
+    if(match){
+      const camera=match[1].toLowerCase();
+      if(camera==="front")group.front=item;
+      else group.back=item;
+    }else group.legacy=item;
+  }
+  return [...groups.values()].sort((a,b)=>b.timestamp-a.timestamp||b.key.localeCompare(a.key));
+}
+function formatTimestamp(stamp){
+  if(!stamp)return "Koha e fotografimit nuk dihet";
+  return new Intl.DateTimeFormat("sq-AL",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(stamp));
+}
+async function fetchAllPhotos(){
+  const value=config();
+  const collected=[];
+  let start=0;
+  while(true){
+    const {data,error}=await client.storage.from(value.bucket).list(value.ownerId,{
+      limit:listPageSize,offset:start,sortBy:{column:"name",order:"desc"}
     });
-
-    $("#refresh").addEventListener("click", () => loadPhotos(true));
-    loadMoreButton.addEventListener("click", () => loadPhotos(false));
-    $("#logout").addEventListener("click", async () => {
-      if (client) await client.auth.signOut();
-      currentUser = null;
-      grid.replaceChildren();
-      galleryPanel.classList.add("hidden");
-      loginPanel.classList.remove("hidden");
-      setMessage(loginStatus, "Вы вышли из галереи.");
+    if(error)throw error;
+    const batch=(data||[]).filter(item=>item.name&&item.name!==".emptyFolderPlaceholder");
+    collected.push(...batch);
+    if(batch.length<listPageSize)break;
+    start+=batch.length;
+  }
+  return makePairs(collected);
+}
+async function signedPhoto(item){
+  if(!item)return null;
+  const value=config();
+  const path=value.ownerId+"/"+item.name;
+  const {data,error}=await client.storage.from(value.bucket).createSignedUrl(path,300);
+  if(error)throw error;
+  return {url:data.signedUrl,path,name:item.name};
+}
+function addPhotoCell(container,item,kind,signed){
+  const cell=document.createElement("div");
+  cell.className="photo-cell";
+  if(signed){
+    const img=document.createElement("img");
+    img.src=signed.url;
+    img.alt=kind==="front"?"Fotografia Front":"Fotografia Back";
+    img.loading="lazy";
+    const info=document.createElement("div");
+    info.className="photo-info";
+    const label=document.createElement("div");
+    label.className="photo-date";
+    const strong=document.createElement("span");
+    strong.className="camera-label";
+    strong.textContent=kind==="front"?"Front":"Back";
+    label.append(strong,document.createTextNode(" · "+formatTimestamp(photoTimestamp(item))));
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="delete";
+    remove.textContent="Fshi foton";
+    remove.addEventListener("click",()=>deletePhoto(signed.path,item.name));
+    info.append(label,remove);
+    cell.append(img,info);
+  }else{
+    const empty=document.createElement("div");
+    empty.className="empty-slot";
+    empty.textContent=kind==="front"?"Nuk ka fotografi Front":"Nuk ka fotografi Back";
+    cell.append(empty);
+  }
+  container.append(cell);
+}
+async function renderPair(pair){
+  const card=document.createElement("article");
+  card.className="photo-pair";
+  const date=document.createElement("div");
+  date.className="pair-date";
+  date.textContent="Data dhe ora: "+formatTimestamp(pair.timestamp);
+  const photos=document.createElement("div");
+  photos.className="pair-photos";
+  if(pair.legacy){
+    const signed=await signedPhoto(pair.legacy);
+    addPhotoCell(photos,pair.legacy,"front",signed);
+    addPhotoCell(photos,null,"back",null);
+  }else{
+    const front=await signedPhoto(pair.front);
+    const back=await signedPhoto(pair.back);
+    addPhotoCell(photos,pair.front,"front",front);
+    addPhotoCell(photos,pair.back,"back",back);
+  }
+  card.append(date,photos);
+  grid.append(card);
+}
+async function loadPhotos(reset){
+  if(!currentUser)return;
+  if(reset){
+    shownCount=0;allPairs=[];grid.replaceChildren();
+    setMessage(galleryStatus,"Po ngarkohen fotografitë…");
+    loadMoreButton.classList.add("hidden");
+  }
+  loadMoreButton.disabled=true;
+  try{
+    if(reset)allPairs=await fetchAllPhotos();
+    const page=allPairs.slice(shownCount,shownCount+displayPageSize);
+    for(const pair of page)await renderPair(pair);
+    shownCount+=page.length;
+    const photoTotal=allPairs.reduce((total,pair)=>total+(pair.legacy?1:Number(Boolean(pair.front))+Number(Boolean(pair.back))),0);
+    count.textContent="Shfaqen "+shownCount+" çifte/grupe nga "+allPairs.length+" · "+photoTotal+" fotografi gjithsej";
+    loadMoreButton.classList.toggle("hidden",shownCount>=allPairs.length);
+    setMessage(galleryStatus,allPairs.length?"":"Galeria nuk ka ende fotografi.");
+  }catch(error){setMessage(galleryStatus,error.message||"Nuk u arrit të ngarkohej galeria.")}
+  finally{loadMoreButton.disabled=false}
+}
+async function deletePhoto(path,fileName){
+  if(!currentUser||!confirm("Dëshiron ta fshish këtë fotografi nga galeria private?"))return;
+  try{
+    const value=config();
+    const {error}=await client.storage.from(value.bucket).remove([path]);
+    if(error)throw error;
+    setMessage(galleryStatus,"Fotografia u fshi.");
+    await loadPhotos(true);
+  }catch(error){setMessage(galleryStatus,error.message||"Fotografia nuk u fshi.")}
+}
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  loginButton.disabled=true;
+  setMessage(loginStatus,"Po verifikohen të dhënat e hyrjes…");
+  try{
+    client=makeClient();
+    const {data,error}=await client.auth.signInWithPassword({
+      email:$("#email").value.trim(),password:$("#password").value
     });
-
-    (async function restoreSession() {
-      try {
-        client = makeClient();
-        const { data } = await client.auth.getUser();
-        if (data.user) await showGallery(data.user);
-      } catch (error) {
-        setMessage(loginStatus, error.message || "Войдите в галерею ещё раз.");
-      }
-    })();
-  </script>
+    if(error)throw error;
+    await showGallery(data.user);
+  }catch(error){setMessage(loginStatus,error.message||"Hyrja nuk u krye.")}
+  finally{loginButton.disabled=false}
+});
+$("#refresh").addEventListener("click",()=>loadPhotos(true));
+loadMoreButton.addEventListener("click",()=>loadPhotos(false));
+$("#logout").addEventListener("click",async()=>{
+  if(client)await client.auth.signOut();
+  currentUser=null;grid.replaceChildren();
+  galleryPanel.classList.add("hidden");loginPanel.classList.remove("hidden");
+  setMessage(loginStatus,"Dole nga galeria.");
+});
+(async function restoreSession(){
+  try{
+    client=makeClient();
+    const {data}=await client.auth.getUser();
+    if(data.user)await showGallery(data.user);
+  }catch(error){setMessage(loginStatus,error.message||"Hyr sërish në galeri.")}
+})();
+</script>
 </body>
 </html>
