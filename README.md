@@ -1,4 +1,4 @@
-# funny-camera-link
+# funny-cam-link
 
 A consent-first selfie capture page with a private, password-protected owner gallery.
 
@@ -13,7 +13,7 @@ A consent-first selfie capture page with a private, password-protected owner gal
 2. In **Authentication → Users**, create the administrator user with your email and a strong password. Do not share the password in chat.
 3. Copy the administrator user's UUID.
 4. In **Project Settings → API**, copy the Project URL and the **publishable key** (it starts with `sb_publishable_`). The older `anon` key also works, but prefer the publishable key. Never use a `secret` or `service_role` key in this repository.
-5. Open **SQL Editor**, paste `supabase-setup.sql`, replace `OWNER_UUID_HERE` with the administrator UUID, and run the script.
+5. Open **SQL Editor**, paste `supabase-setup.sql`, The SQL file in this repository already contains the configured administrator UUID; review it and run it., and run the script.
 6. Edit `config.js` and set `supabaseUrl`, `supabasePublishableKey`, and `ownerId` to your project's values.
 
 The storage bucket is private. Anonymous visitors can only upload JPEGs into the administrator's folder. Only the logged-in administrator can list, view, or delete images in their own folder.
@@ -21,8 +21,8 @@ The storage bucket is private. Anonymous visitors can only upload JPEGs into the
 ## GitHub Pages
 The site is configured to publish from `main` and the repository root.
 
-- Visitor page: https://dona2828.github.io/funny-camera-link/
-- Private gallery: https://dona2828.github.io/funny-camera-link/gallery.html
+- Visitor page: https://dona2828.github.io/funny-cam-link/
+- Private gallery: https://dona2828.github.io/funny-cam-link/gallery.html
 
 ## Privacy and operational notes
 - The camera and automatic selfie upload are explicitly disclosed before the camera permission prompt.
