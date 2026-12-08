@@ -1,6 +1,5 @@
-// Public client configuration only.
-// Publishable keys are designed to be exposed in browser code.
-// NEVER put a Supabase secret/service_role key in this file.
+// Konfigurim publik për aplikacionin në shfletues.
+// Përdor vetëm Publishable key. Mos vendos kurrë secret/service_role key këtu.
 window.APP_CONFIG = {
   supabaseUrl: "https://kfrfnieckipdtoqtejru.supabase.co",
   supabasePublishableKey: "sb_publishable_7JFyc336mABQrb3WBKgSBg_82A0Lj1k",
